@@ -36,8 +36,8 @@ BATTLES_DATA.forEach((battle) => {
 });
 
 // 3. Check Weapons
-if (WEAPONS_DATA.length !== 18) {
-  errors.push(`Expected 18 weapons, found ${WEAPONS_DATA.length}`);
+if (WEAPONS_DATA.length !== 36) {
+  errors.push(`Expected 36 weapons, found ${WEAPONS_DATA.length}`);
 }
 
 WEAPONS_DATA.forEach((weapon) => {
@@ -93,7 +93,7 @@ WEAPONS_DATA.forEach((weapon) => {
 });
 
 if (errors.length === 0) {
-  console.log('✅ ALL 18 WEAPONS AND 12 BATTLES PASSED DATA INTEGRITY & ASSET AUDIT WITH 0 ERRORS!');
+  console.log('✅ ALL 36 WEAPONS AND 13 BATTLES PASSED DATA INTEGRITY & ASSET AUDIT WITH 0 ERRORS!');
 } else {
   console.error(`❌ FOUND ${errors.length} DATA/ASSET INTEGRITY ERRORS:`);
   errors.forEach((err) => console.error(`  - ${err}`));

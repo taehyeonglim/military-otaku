@@ -46,22 +46,36 @@ export const WeaponComparisonView: React.FC<WeaponComparisonViewProps> = ({
     fillColor: SERIES_COLORS[idx % SERIES_COLORS.length].fill,
   }));
 
-  // Presets
   const presetMatchups = [
     {
-      title: '동부전선 기갑 삼파전',
-      desc: '티거 I vs T-34-85 vs 판터 G형',
-      ids: ['tiger-1', 't-34-85', 'panther-g'],
+      title: '최후의 중전차 3파전',
+      desc: '티거 II vs IS-2 vs M26 퍼싱',
+      ids: ['tiger-2', 'is-2', 'm26-pershing'],
     },
     {
-      title: '서유럽 상공의 에이스',
-      desc: '스피트파이어 vs Bf 109 vs 머스탱',
-      ids: ['supermarine-spitfire', 'messerschmitt-bf109', 'p-51d-mustang'],
+      title: '구축전차 vs 중형전차',
+      desc: '야크트판터 vs T-34-85 vs M18 헬캣',
+      ids: ['jagdpanther', 't-34-85', 'm18-hellcat'],
     },
     {
-      title: '태평양 해상 거함 결전',
-      desc: '엔터프라이즈 항모 vs 야마토 vs 아이오와',
-      ids: ['uss-enterprise-cv6', 'yamato', 'uss-iowa-bb61'],
+      title: '차세대 제트 vs 프로펠러',
+      desc: 'Me 262 vs 머스탱 vs 스피트파이어',
+      ids: ['me-262', 'p-51d-mustang', 'supermarine-spitfire'],
+    },
+    {
+      title: '태평양 함재 전투기 삼총사',
+      desc: 'F6F 헬캣 vs F4U 콜세어 vs 제로센',
+      ids: ['f6f-hellcat', 'f4u-corsair', 'mitsubishi-a6m-zero'],
+    },
+    {
+      title: '덴마크 해협의 결전',
+      desc: '비스마르크 vs HMS 후드 vs 프린츠 오이겐',
+      ids: ['bismarck', 'hms-hood', 'prinz-eugen'],
+    },
+    {
+      title: '대양의 항공모함 삼국지',
+      desc: '엔터프라이즈 vs 아카기 vs 일러스트리어스',
+      ids: ['uss-enterprise-cv6', 'ijn-akagi', 'hms-illustrious'],
     },
   ];
 

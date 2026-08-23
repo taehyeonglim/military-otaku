@@ -30,10 +30,16 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   const quickTags = [
     { label: '전차/기갑 (Tank)', query: '전차' },
+    { label: '구축전차 (TD)', query: '구축전차' },
+    { label: '로켓포 (Rocket)', query: '로켓' },
     { label: '전투기 (Fighter)', query: '전투기' },
-    { label: '전함/항모 (Capital Ship)', query: '전함' },
+    { label: '제트기 (Jet)', query: '제트' },
+    { label: '급강하/공격기 (Attack)', query: '공격' },
+    { label: '폭격기 (Bomber)', query: '폭격' },
+    { label: '전함/순양전함 (Battleship)', query: '전함' },
+    { label: '항공모함 (Carrier)', query: '항공모함' },
+    { label: '구축함 (Destroyer)', query: '구축함' },
     { label: '잠수함 (Submarine)', query: '잠수함' },
-    { label: '폭격기 (Bomber)', query: '폭격기' },
   ];
 
   const filteredWeapons = useMemo(() => {

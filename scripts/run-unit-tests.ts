@@ -50,11 +50,11 @@ assert(noResultBattle.length === 0, 'filterBattles search query handles zero res
 
 // Test 5: filterWeapons by domain
 const landWeapons = filterWeapons('land', 'all');
-assert(landWeapons.length === 6 && landWeapons.every((w) => w.domain === 'land'), 'filterWeapons(land) returns exactly 6 land weapons');
+assert(landWeapons.length === 12 && landWeapons.every((w) => w.domain === 'land'), 'filterWeapons(land) returns exactly 12 land weapons');
 const seaWeapons = filterWeapons('sea', 'all');
-assert(seaWeapons.length === 6 && seaWeapons.every((w) => w.domain === 'sea'), 'filterWeapons(sea) returns exactly 6 sea weapons');
+assert(seaWeapons.length === 12 && seaWeapons.every((w) => w.domain === 'sea'), 'filterWeapons(sea) returns exactly 12 sea weapons');
 const airWeapons = filterWeapons('air', 'all');
-assert(airWeapons.length === 6 && airWeapons.every((w) => w.domain === 'air'), 'filterWeapons(air) returns exactly 6 air weapons');
+assert(airWeapons.length === 12 && airWeapons.every((w) => w.domain === 'air'), 'filterWeapons(air) returns exactly 12 air weapons');
 
 // Test 6: filterWeapons by country
 const gerWeapons = filterWeapons('all', 'GER');
@@ -62,9 +62,13 @@ assert(gerWeapons.length > 0 && gerWeapons.every((w) => w.country === 'GER'), 'f
 
 // Test 7: filterWeapons search query
 const zeroQuery = filterWeapons('all', 'all', '제로센');
-assert(zeroQuery.length === 1 && zeroQuery[0].id === 'mitsubishi-a6m-zero', 'filterWeapons finds Zero-sen by Korean name');
+assert(zeroQuery.some((w) => w.id === 'mitsubishi-a6m-zero'), 'filterWeapons finds Zero-sen by Korean name');
 const spitfireQuery = filterWeapons('all', 'all', 'Spitfire');
 assert(spitfireQuery.length === 1 && spitfireQuery[0].id === 'supermarine-spitfire', 'filterWeapons finds Spitfire by English name');
+const jetQuery = filterWeapons('all', 'all', '슈발베');
+assert(jetQuery.length === 1 && jetQuery[0].id === 'me-262', 'filterWeapons finds Me 262 by nickname');
+const kingTigerQuery = filterWeapons('all', 'all', '킹타이거');
+assert(kingTigerQuery.length === 1 && kingTigerQuery[0].id === 'tiger-2', 'filterWeapons finds Tiger II by nickname');
 
 // Test 8: getWeaponsForBattle
 const kursk = getBattleById('kursk')!;
