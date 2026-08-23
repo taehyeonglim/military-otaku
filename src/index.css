@@ -3,6 +3,7 @@
 @layer base {
   body {
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    overflow-x: hidden;
   }
 }
 
@@ -14,42 +15,58 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* Custom Scrollbars */
+/* Custom Tactical Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0d121a;
+  background: #090d12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #253346;
-  border-radius: 3px;
+  background: #1e293b;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b82f6;
+  background: #f59e0b;
 }
 
 /* Glassmorphism & Military Theme Accents */
 .military-panel {
-  background: linear-gradient(135deg, rgba(17, 24, 39, 0.85) 0%, rgba(15, 23, 42, 0.75) 100%);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(75, 85, 99, 0.3);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 20, 0.9) 100%);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(75, 85, 99, 0.25);
+}
+
+.military-panel:hover {
+  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .military-panel-highlight {
   background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.85) 100%);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.1);
+  box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.08);
 }
 
-.glow-amber {
-  box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+/* Tactical Crosshair / HUD Animation */
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.4; }
 }
 
-.glow-blue {
-  box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
+.animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+/* Shimmer animation for image loading */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.8s infinite;
 }

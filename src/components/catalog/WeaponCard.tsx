@@ -9,6 +9,7 @@ interface WeaponCardProps {
   onSelect: (weapon: Weapon) => void;
   isCompared: boolean;
   onToggleCompare: (weapon: Weapon) => void;
+  onZoom?: (weapon: Weapon) => void;
 }
 
 export const WeaponCard: React.FC<WeaponCardProps> = ({
@@ -16,6 +17,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
   onSelect,
   isCompared,
   onToggleCompare,
+  onZoom,
 }) => {
   const domainIcons = {
     land: <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />,
@@ -24,19 +26,19 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
   };
 
   return (
-    <div className="military-panel rounded-xl overflow-hidden hover:border-amber-500/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-500/5">
+    <div className="military-panel rounded-2xl overflow-hidden hover:border-amber-500/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/5">
       {/* Top Visual Box */}
-      <div className="cursor-pointer" onClick={() => onSelect(weapon)}>
-        <WeaponVisual weapon={weapon} aspectRatio="video" />
+      <div className="cursor-pointer relative" onClick={() => onSelect(weapon)}>
+        <WeaponVisual weapon={weapon} aspectRatio="video" onZoom={onZoom} />
       </div>
 
       {/* Card Content Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
         <div>
           {/* Tags Header */}
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2.5">
             <FlagBadge country={weapon.country} size="sm" />
-            <div className="flex items-center gap-1 text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/60">
               {domainIcons[weapon.domain]}
               <span className="capitalize">{weapon.domain}</span>
             </div>
@@ -62,7 +64,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
         {/* Bottom Metrics and Action Buttons */}
         <div>
           {/* Quick Stat Bars */}
-          <div className="grid grid-cols-3 gap-2 py-2 border-t border-slate-800/80 text-[10px] font-mono text-slate-400 mb-3">
+          <div className="grid grid-cols-3 gap-2 py-2.5 border-t border-slate-800/80 text-[10px] font-mono text-slate-400 mb-3 bg-slate-900/40 px-2 rounded-lg">
             <div>
               <div className="text-slate-500">화력 (Fire)</div>
               <div className="text-amber-400 font-bold text-xs">{weapon.radarScores.firepower}/10</div>
@@ -81,10 +83,10 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
             <button
               onClick={() => onToggleCompare(weapon)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-mono transition-colors ${
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
                 isCompared
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold'
+                  : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
               }`}
               title="1:1 비교함에 추가"
             >
@@ -94,7 +96,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
 
             <button
               onClick={() => onSelect(weapon)}
-              className="flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300 transition-colors group-hover:translate-x-0.5"
+              className="flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors group-hover:translate-x-0.5"
             >
               <span>상세 제원</span>
               <ChevronRight className="w-3.5 h-3.5" />

@@ -1,16 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { Weapon, MilitaryDomain, CountryCode } from '../../types/military';
+import { Weapon, MilitaryDomain, CountryCode, Battle } from '../../types/military';
 import { WEAPONS_DATA, COUNTRY_NAMES, DOMAIN_LABELS } from '../../data';
 import { WeaponCard } from './WeaponCard';
 import { WeaponDetailModal } from './WeaponDetailModal';
-import { Shield, Plane, ShieldAlert, Anchor, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
-import { Battle } from '../../types/military';
+import { Shield, Plane, ShieldAlert, Anchor, SlidersHorizontal, ArrowUpDown, Tag } from 'lucide-react';
 
 interface CatalogViewProps {
   searchQuery: string;
   comparedWeapons: Weapon[];
   onToggleCompare: (weapon: Weapon) => void;
   onSelectBattle?: (battle: Battle) => void;
+  onZoomImage?: (weapon: Weapon) => void;
 }
 
 export const CatalogView: React.FC<CatalogViewProps> = ({
@@ -18,18 +18,37 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   comparedWeapons,
   onToggleCompare,
   onSelectBattle,
+  onZoomImage,
 }) => {
   const [selectedDomain, setSelectedDomain] = useState<MilitaryDomain>('all');
   const [selectedCountry, setSelectedCountry] = useState<CountryCode | 'all'>('all');
   const [sortBy, setSortBy] = useState<'default' | 'firepower' | 'mobility' | 'armor' | 'production'>('default');
   const [activeWeaponModal, setActiveWeaponModal] = useState<Weapon | null>(null);
+  const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
 
   const countries: (CountryCode | 'all')[] = ['all', 'USA', 'GER', 'URS', 'GBR', 'JPN'];
+
+  const quickTags = [
+    { label: '전차/기갑 (Tank)', query: '전차' },
+    { label: '전투기 (Fighter)', query: '전투기' },
+    { label: '전함/항모 (Capital Ship)', query: '전함' },
+    { label: '잠수함 (Submarine)', query: '잠수함' },
+    { label: '폭격기 (Bomber)', query: '폭격기' },
+  ];
 
   const filteredWeapons = useMemo(() => {
     let result = WEAPONS_DATA.filter((weapon) => {
       if (selectedDomain !== 'all' && weapon.domain !== selectedDomain) return false;
       if (selectedCountry !== 'all' && weapon.country !== selectedCountry) return false;
+      
+      if (activeTagFilter) {
+        const matchTag =
+          weapon.category.includes(activeTagFilter) ||
+          weapon.summary.includes(activeTagFilter) ||
+          weapon.koreanName.includes(activeTagFilter);
+        if (!matchTag) return false;
+      }
+
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchName = weapon.name.toLowerCase().includes(q) || weapon.koreanName.toLowerCase().includes(q);
@@ -51,7 +70,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     }
 
     return result;
-  }, [selectedDomain, selectedCountry, searchQuery, sortBy]);
+  }, [selectedDomain, selectedCountry, activeTagFilter, searchQuery, sortBy]);
 
   const domainIconMap: Record<MilitaryDomain, React.ReactNode> = {
     all: <Shield className="w-4 h-4" />,
@@ -87,13 +106,13 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           {/* Sort By Dropdown */}
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
             <ArrowUpDown className="w-3.5 h-3.5 text-amber-400" />
-            <span>정렬:</span>
+            <span>정렬 기준:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-500 font-mono"
+              className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 font-mono"
             >
-              <option value="default">기본 고증 순</option>
+              <option value="default">기본 고증 분류순</option>
               <option value="firepower">화력 (Firepower) 높은순</option>
               <option value="mobility">기동성 (Mobility) 높은순</option>
               <option value="armor">방호력 (Armor) 높은순</option>
@@ -102,8 +121,32 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           </div>
         </div>
 
+        {/* Quick Tag Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/60">
+          <span className="text-xs font-mono text-slate-400 flex items-center gap-1 mr-1">
+            <Tag className="w-3.5 h-3.5 text-amber-400" />
+            분류:
+          </span>
+          {quickTags.map((tag) => {
+            const isTagActive = activeTagFilter === tag.query;
+            return (
+              <button
+                key={tag.query}
+                onClick={() => setActiveTagFilter(isTagActive ? null : tag.query)}
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono transition-all ${
+                  isTagActive
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60 font-bold'
+                    : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+                }`}
+              >
+                #{tag.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Country Filter Badges */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
           <span className="text-xs font-mono text-slate-400 flex items-center gap-1 mr-1">
             <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
             참전국:
@@ -134,7 +177,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           })}
 
           <div className="ml-auto text-xs font-mono text-slate-400">
-            총 <span className="text-amber-400 font-bold">{filteredWeapons.length}</span>종 장비 수록
+            총 <span className="text-amber-400 font-bold">{filteredWeapons.length}</span> / {WEAPONS_DATA.length}종 장비
           </div>
         </div>
       </div>
@@ -151,6 +194,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 onSelect={(w) => setActiveWeaponModal(w)}
                 isCompared={isCompared}
                 onToggleCompare={onToggleCompare}
+                onZoom={onZoomImage}
               />
             );
           })}
@@ -163,6 +207,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             onClick={() => {
               setSelectedDomain('all');
               setSelectedCountry('all');
+              setActiveTagFilter(null);
             }}
             className="mt-3 text-xs text-amber-400 underline font-mono"
           >
@@ -179,6 +224,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           setActiveWeaponModal(null);
           if (onSelectBattle) onSelectBattle(b);
         }}
+        onZoomImage={onZoomImage}
       />
     </div>
   );

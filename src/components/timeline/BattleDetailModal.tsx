@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Battle, Weapon } from '../../types/military';
 import { getWeaponsForBattle } from '../../data';
 import { FlagBadge } from '../common/FlagBadge';
@@ -26,6 +26,21 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
   onClose,
   onSelectWeapon,
 }) => {
+  useEffect(() => {
+    if (!battle) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [battle, onClose]);
+
   if (!battle) return null;
 
   const deployedWeapons = getWeaponsForBattle(battle);
@@ -38,19 +53,22 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-3xl max-h-[92vh] flex flex-col bg-slate-950 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-auto text-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90 sticky top-0 z-20">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-800 bg-slate-900/95 sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <span className="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold">
               {battle.theaterId === 'european' ? '유럽 전선' : '태평양 전선'}
             </span>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-100">
+              <h2 className="text-base sm:text-xl font-bold text-slate-100">
                 {battle.koreanName}
               </h2>
               <div className="text-xs text-slate-400 font-mono">{battle.name}</div>
@@ -59,14 +77,14 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
+            className="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="p-5 sm:p-6 space-y-6 overflow-y-auto">
           {/* Key Facts Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-xs font-mono">
             <div className="flex items-center gap-2 text-slate-300">
@@ -105,7 +123,7 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
               <Flame className="w-4 h-4 text-amber-400" />
               <span>전황 배경 및 전투 전개</span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/80">
+            <p className="text-xs text-slate-300 leading-relaxed bg-slate-900/40 p-4 rounded-xl border border-slate-800/80">
               {battle.description}
             </p>
           </div>
@@ -142,7 +160,7 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
                 <Shield className="w-4 h-4 text-red-400" />
                 사상자 및 손실 규모
               </div>
-              <p className="text-xs text-slate-300 font-mono leading-relaxed bg-black/30 p-2.5 rounded-lg border border-slate-800">
+              <p className="text-xs text-slate-300 font-mono leading-relaxed bg-black/40 p-3 rounded-lg border border-slate-800">
                 {battle.casualties}
               </p>
             </div>
@@ -153,7 +171,7 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
             <div>
               <div className="flex items-center gap-2 text-sm font-bold text-slate-200 mb-3 border-b border-slate-800 pb-1.5">
                 <Crosshair className="w-4 h-4 text-amber-400" />
-                <span>투입된 대표 결전병기 (Key Weapons Deployed)</span>
+                <span>투입된 대표 결전병기 ({deployedWeapons.length}종)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {deployedWeapons.map((weapon) => (

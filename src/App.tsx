@@ -5,6 +5,8 @@ import { CatalogView } from './components/catalog/CatalogView';
 import { WeaponComparisonView } from './components/compare/WeaponComparisonView';
 import { WeaponDetailModal } from './components/catalog/WeaponDetailModal';
 import { BattleDetailModal } from './components/timeline/BattleDetailModal';
+import { FloatingCompareBar } from './components/compare/FloatingCompareBar';
+import { ImageLightboxModal } from './components/common/ImageLightboxModal';
 import { Weapon, Battle, TheaterId } from './types/military';
 import { Shield, Sparkles } from 'lucide-react';
 
@@ -17,6 +19,7 @@ export const App: React.FC = () => {
   // Cross-modal navigation states
   const [selectedWeaponForModal, setSelectedWeaponForModal] = useState<Weapon | null>(null);
   const [selectedBattleForModal, setSelectedBattleForModal] = useState<Battle | null>(null);
+  const [lightboxWeapon, setLightboxWeapon] = useState<Weapon | null>(null);
 
   const toggleCompare = (weapon: Weapon) => {
     if (comparedWeapons.some((w) => w.id === weapon.id)) {
@@ -44,6 +47,10 @@ export const App: React.FC = () => {
     setComparedWeapons(comparedWeapons.filter((w) => w.id !== weapon.id));
   };
 
+  const clearAllCompare = () => {
+    setComparedWeapons([]);
+  };
+
   return (
     <div className="min-h-screen bg-[#0b0f14] text-slate-200 flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
       {/* Top Sticky Navigation */}
@@ -58,7 +65,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
         {activeTab === 'timeline' && (
           <TimelineView
             selectedTheater={selectedTheater}
@@ -74,6 +81,7 @@ export const App: React.FC = () => {
             comparedWeapons={comparedWeapons}
             onToggleCompare={toggleCompare}
             onSelectBattle={(b) => setSelectedBattleForModal(b)}
+            onZoomImage={(w) => setLightboxWeapon(w)}
           />
         )}
 
@@ -83,9 +91,20 @@ export const App: React.FC = () => {
             onRemoveWeapon={removeCompare}
             onAddWeapon={addCompare}
             onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
+            onZoomImage={(w) => setLightboxWeapon(w)}
           />
         )}
       </main>
+
+      {/* Floating Compare Bar when active in other tabs */}
+      {activeTab !== 'compare' && (
+        <FloatingCompareBar
+          comparedWeapons={comparedWeapons}
+          onRemoveWeapon={removeCompare}
+          onOpenCompareTab={() => setActiveTab('compare')}
+          onClearAll={clearAllCompare}
+        />
+      )}
 
       {/* Global Modals for Cross-Navigation */}
       <WeaponDetailModal
@@ -95,6 +114,7 @@ export const App: React.FC = () => {
           setSelectedWeaponForModal(null);
           setSelectedBattleForModal(battle);
         }}
+        onZoomImage={(w) => setLightboxWeapon(w)}
       />
 
       <BattleDetailModal
@@ -106,8 +126,14 @@ export const App: React.FC = () => {
         }}
       />
 
+      {/* Fullscreen Image Lightbox Modal */}
+      <ImageLightboxModal
+        weapon={lightboxWeapon}
+        onClose={() => setLightboxWeapon(null)}
+      />
+
       {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-8 mt-16 text-xs text-slate-500 font-mono">
+      <footer className="border-t border-slate-800/80 bg-slate-950/90 py-8 mt-16 text-xs text-slate-500 font-mono">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-amber-500" />
@@ -117,10 +143,10 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-4 text-[11px]">
             <span className="flex items-center gap-1 text-slate-400">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Powered by Google Gemini GenAI
+              Powered by Google Gemini GenAI & Historical Archives
             </span>
             <span>•</span>
-            <span>GitHub Pages 정적 호스팅 지원</span>
+            <span>GitHub Pages 정적 호스팅</span>
           </div>
         </div>
       </footer>

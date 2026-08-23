@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Weapon, Battle } from '../../types/military';
 import { WeaponVisual } from '../common/WeaponVisual';
 import { FlagBadge } from '../common/FlagBadge';
@@ -16,39 +16,71 @@ import {
   Sparkles,
   Swords,
   ChevronRight,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 interface WeaponDetailModalProps {
   weapon: Weapon | null;
   onClose: () => void;
   onSelectBattle?: (battle: Battle) => void;
+  onZoomImage?: (weapon: Weapon) => void;
 }
 
 export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
   weapon,
   onClose,
   onSelectBattle,
+  onZoomImage,
 }) => {
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  // ESC Key listener & Body scroll lock
+  useEffect(() => {
+    if (!weapon) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [weapon, onClose]);
+
   if (!weapon) return null;
 
   const linkedBattles = getBattlesForWeapon(weapon);
 
+  const handleCopyPrompt = () => {
+    if (!weapon.imagePrompt) return;
+    navigator.clipboard.writeText(weapon.imagePrompt);
+    setCopiedPrompt(true);
+    setTimeout(() => setCopiedPrompt(false), 2000);
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       {/* Modal Container */}
       <div
         className="relative w-full max-w-4xl max-h-[92vh] flex flex-col bg-slate-950 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-auto text-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90 sticky top-0 z-20">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-800 bg-slate-900/95 sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <FlagBadge country={weapon.country} size="md" />
             <div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-base sm:text-xl font-bold text-slate-100 flex items-center gap-2">
                 {weapon.koreanName}
                 {weapon.nickname && (
-                  <span className="text-xs font-normal text-amber-400 font-mono">
+                  <span className="text-xs font-normal text-amber-400 font-mono hidden xs:inline">
                     "{weapon.nickname}"
                   </span>
                 )}
@@ -59,19 +91,23 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
+            className="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-6 space-y-6 overflow-y-auto">
+        <div className="p-5 sm:p-6 space-y-6 overflow-y-auto">
           {/* Top Section: Visual & Key Radar Chart */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-7">
-              <WeaponVisual weapon={weapon} aspectRatio="video" />
-              <p className="mt-3 text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+              <WeaponVisual
+                weapon={weapon}
+                aspectRatio="video"
+                onZoom={onZoomImage}
+              />
+              <p className="mt-3 text-xs text-slate-300 leading-relaxed bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
                 {weapon.summary}
               </p>
             </div>
@@ -82,7 +118,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
                 종합 전투 능력치 평가 (5축 분석)
               </div>
               <RadarChart
-                size={240}
+                size={230}
                 series={[
                   {
                     name: weapon.koreanName,
@@ -118,7 +154,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
 
               {weapon.spec.secondaryArmament && (
                 <div className="bg-slate-900/70 p-3 rounded-lg border border-slate-800/80">
-                  <div className="text-[11px] font-mono text-slate-400">부무장 (기관총/어뢰/미사일)</div>
+                  <div className="text-[11px] font-mono text-slate-400">부무장 (기관총/어뢰/폭탄)</div>
                   <div className="text-xs font-semibold text-slate-200 mt-0.5">{weapon.spec.secondaryArmament}</div>
                 </div>
               )}
@@ -159,7 +195,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
             </div>
           </div>
 
-          {/* Combat Records (전과 및 활약상) */}
+          {/* Combat Records */}
           <div>
             <div className="flex items-center gap-2 text-sm font-bold text-slate-200 mb-3 border-b border-slate-800 pb-1.5">
               <Award className="w-4 h-4 text-amber-400" />
@@ -167,9 +203,9 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
             </div>
             <div className="space-y-2">
               {weapon.combatRecord.map((record, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs text-slate-300 bg-slate-900/40 p-2.5 rounded-lg border border-slate-800">
+                <div key={i} className="flex items-start gap-2.5 text-xs text-slate-300 bg-slate-900/40 p-3 rounded-xl border border-slate-800">
                   <span className="font-mono text-amber-400 font-bold shrink-0">#{i + 1}</span>
-                  <span>{record}</span>
+                  <span className="leading-relaxed">{record}</span>
                 </div>
               ))}
             </div>
@@ -185,7 +221,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
               <ul className="space-y-2 text-xs text-slate-300">
                 {weapon.strengths.map((str, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-emerald-400 mt-0.5">•</span>
+                    <span className="text-emerald-400 mt-0.5 font-bold">•</span>
                     <span>{str}</span>
                   </li>
                 ))}
@@ -200,7 +236,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
               <ul className="space-y-2 text-xs text-slate-300">
                 {weapon.weaknesses.map((wk, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-red-400 mt-0.5">•</span>
+                    <span className="text-red-400 mt-0.5 font-bold">•</span>
                     <span>{wk}</span>
                   </li>
                 ))}
@@ -214,7 +250,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
               <Shield className="w-4 h-4" />
               역사적 고증 및 평가
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-300 leading-relaxed font-medium">
               {weapon.historicalNote}
             </p>
           </div>
@@ -231,7 +267,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
                   <div
                     key={battle.id}
                     onClick={() => onSelectBattle && onSelectBattle(battle)}
-                    className="flex items-center justify-between p-3 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 cursor-pointer group transition-all"
+                    className="flex items-center justify-between p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/50 cursor-pointer group transition-all"
                   >
                     <div>
                       <div className="text-xs font-bold text-slate-200 group-hover:text-amber-300">
@@ -249,14 +285,23 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
             </div>
           )}
 
-          {/* Gemini AI Prompt Info (Historical accuracy reference) */}
+          {/* Gemini AI Prompt Info */}
           {weapon.imagePrompt && (
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-400">
-              <div className="flex items-center gap-1.5 text-amber-400 font-bold mb-1">
-                <Sparkles className="w-3.5 h-3.5" />
-                Gemini 고증 프롬프트 메타데이터:
+            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-400">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5 text-amber-400 font-bold">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Gemini 고증 이미지 프롬프트:</span>
+                </div>
+                <button
+                  onClick={handleCopyPrompt}
+                  className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-amber-300 bg-slate-800 px-2 py-1 rounded transition-colors"
+                >
+                  {copiedPrompt ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedPrompt ? '복사완료!' : '프롬프트 복사'}</span>
+                </button>
               </div>
-              <p className="text-[11px] text-slate-400 italic bg-black/40 p-2.5 rounded border border-slate-800">
+              <p className="text-[11px] text-slate-300 italic bg-black/50 p-3 rounded-lg border border-slate-800 leading-relaxed select-all">
                 "{weapon.imagePrompt}"
               </p>
             </div>
