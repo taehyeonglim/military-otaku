@@ -65,6 +65,7 @@ export interface Battle {
   outcomeTitle: string;      // "연합군 결정적 승리", "소련군 반격 승리"
   casualties: string;        // 사상자 및 손실 규모
   keyWeaponIds: string[];    // 핵심 투입 무기 ID
+  mapCoordinates?: { x: number; y: number }; // 전술 지도 상의 백분율 좌표 (0~100)
 }
 
 export interface Theater {

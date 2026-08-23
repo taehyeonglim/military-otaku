@@ -19,6 +19,7 @@ import {
   Copy,
   Check,
   Star,
+  Bot,
 } from 'lucide-react';
 import { useFavorites } from '../../utils/favorites';
 import { soundEngine } from '../../utils/sound';
@@ -28,6 +29,7 @@ interface WeaponDetailModalProps {
   onClose: () => void;
   onSelectBattle?: (battle: Battle) => void;
   onZoomImage?: (weapon: Weapon) => void;
+  onOpenWhatIf?: (scenarioId?: string) => void;
 }
 
 export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
@@ -35,6 +37,7 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
   onClose,
   onSelectBattle,
   onZoomImage,
+  onOpenWhatIf,
 }) => {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -325,6 +328,37 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
               <p className="text-[11px] text-slate-300 italic bg-black/50 p-3 rounded-lg border border-slate-800 leading-relaxed select-all">
                 "{weapon.imagePrompt}"
               </p>
+            </div>
+          )}
+
+          {/* AI What-If Analysis Link */}
+          {onOpenWhatIf && (
+            <div className="bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-900 p-4 rounded-xl border border-amber-500/30 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Bot className="w-5 h-5 text-amber-400 shrink-0" />
+                <div className="text-xs">
+                  <div className="font-bold text-amber-300">AI 무기 전술 분석 & 가상 결투 (What-If)</div>
+                  <div className="text-slate-400 text-[11px] font-mono">
+                    이 결전병기의 가상 교전 매치업과 전략적 파급력을 AI로 분석합니다.
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  onClose();
+                  const duelId =
+                    weapon.id === 'tiger-1' || weapon.id === 't-34-85'
+                      ? 'whatif-duel-tiger-vs-t3485'
+                      : weapon.id === 'supermarine-spitfire' || weapon.id === 'mitsubishi-a6m-zero'
+                      ? 'whatif-duel-spitfire-vs-zero'
+                      : undefined;
+                  onOpenWhatIf(duelId);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-xs flex items-center gap-1 shrink-0 transition-colors shadow-md"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>AI 시뮬레이션</span>
+              </button>
             </div>
           )}
         </div>

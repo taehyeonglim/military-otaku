@@ -1,4 +1,15 @@
-import { BATTLES_DATA, WEAPONS_DATA, THEATERS_DATA, getWeaponById, getBattleById } from '../src/data';
+import {
+  BATTLES_DATA,
+  WEAPONS_DATA,
+  THEATERS_DATA,
+  TECH_NODES_DATA,
+  MILITARY_DOCTRINES_DATA,
+  WHAT_IF_PRESETS,
+  QUIZ_QUESTIONS,
+  MILITARY_RANKS,
+  getWeaponById,
+  getBattleById,
+} from '../src/data';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -12,8 +23,8 @@ if (THEATERS_DATA.length !== 2) {
 }
 
 // 2. Check Battles
-if (BATTLES_DATA.length < 12) {
-  errors.push(`Expected at least 12 battles, found ${BATTLES_DATA.length}`);
+if (BATTLES_DATA.length < 13) {
+  errors.push(`Expected at least 13 battles, found ${BATTLES_DATA.length}`);
 }
 
 BATTLES_DATA.forEach((battle) => {
@@ -25,6 +36,9 @@ BATTLES_DATA.forEach((battle) => {
   }
   if (!battle.participants.allies.length || !battle.participants.axis.length) {
     errors.push(`Battle ${battle.id} missing participants`);
+  }
+  if (!battle.mapCoordinates || typeof battle.mapCoordinates.x !== 'number' || typeof battle.mapCoordinates.y !== 'number') {
+    errors.push(`Battle ${battle.id} missing mapCoordinates`);
   }
   // Check keyWeaponIds referential integrity
   battle.keyWeaponIds.forEach((wId) => {
@@ -81,8 +95,55 @@ WEAPONS_DATA.forEach((weapon) => {
   }
 });
 
-console.log('🔍 [QA Audit 2/5] Checking Bidirectional Cross-Link Symmetry...');
-// Check that if weapon X is used in Battle Y, Battle Y also includes weapon X (or vice-versa)
+console.log('🔍 [QA Audit 2/5] Checking Tech Tree & Doctrines Integrity...');
+TECH_NODES_DATA.forEach((node) => {
+  if (!node.id || !node.name || !node.koreanName || !node.era || !node.innovations.length) {
+    errors.push(`Tech node missing fields: ${JSON.stringify(node)}`);
+  }
+  if (node.weaponId) {
+    const weapon = getWeaponById(node.weaponId);
+    if (!weapon) {
+      errors.push(`Dangling weaponId reference in tech node ${node.id}: ${node.weaponId}`);
+    }
+  }
+});
+
+MILITARY_DOCTRINES_DATA.forEach((doc) => {
+  if (!doc.id || !doc.name || !doc.koreanName || !doc.coreTenets.length) {
+    errors.push(`Military doctrine missing fields: ${JSON.stringify(doc)}`);
+  }
+  doc.signatureWeaponIds.forEach((wId) => {
+    const weapon = getWeaponById(wId);
+    if (!weapon) {
+      errors.push(`Dangling signatureWeaponId reference in doctrine ${doc.id}: ${wId}`);
+    }
+  });
+});
+
+console.log('🔍 [QA Audit 3/5] Checking What-If Presets & Quiz Data...');
+WHAT_IF_PRESETS.forEach((scenario) => {
+  if (!scenario.id || !scenario.title || !scenario.aiSimulationResult.detailedAnalysis) {
+    errors.push(`What-If preset incomplete: ${scenario.id}`);
+  }
+});
+
+QUIZ_QUESTIONS.forEach((q) => {
+  if (!q.id || !q.question || q.options.length !== 4 || q.correctIndex < 0 || q.correctIndex > 3) {
+    errors.push(`Quiz question invalid: ${q.id}`);
+  }
+  if (q.weaponId) {
+    const weapon = getWeaponById(q.weaponId);
+    if (!weapon) {
+      errors.push(`Dangling weapon reference in quiz ${q.id}: ${q.weaponId}`);
+    }
+  }
+});
+
+if (MILITARY_RANKS.length < 5) {
+  errors.push(`Expected at least 5 military ranks, found ${MILITARY_RANKS.length}`);
+}
+
+console.log('🔍 [QA Audit 4/5] Checking Bidirectional Cross-Link Symmetry...');
 WEAPONS_DATA.forEach((weapon) => {
   weapon.usedInBattleIds.forEach((bId) => {
     const battle = getBattleById(bId);
@@ -92,8 +153,9 @@ WEAPONS_DATA.forEach((weapon) => {
   });
 });
 
+console.log('🔍 [QA Audit 5/5] Finalizing Integrity Verdict...');
 if (errors.length === 0) {
-  console.log('✅ ALL 36 WEAPONS AND 13 BATTLES PASSED DATA INTEGRITY & ASSET AUDIT WITH 0 ERRORS!');
+  console.log(`✅ ALL ${WEAPONS_DATA.length} WEAPONS, ${BATTLES_DATA.length} BATTLES, ${TECH_NODES_DATA.length} TECH NODES, AND ${QUIZ_QUESTIONS.length} QUIZ QUESTIONS PASSED AUDIT WITH 0 ERRORS!`);
 } else {
   console.error(`❌ FOUND ${errors.length} DATA/ASSET INTEGRITY ERRORS:`);
   errors.forEach((err) => console.error(`  - ${err}`));

@@ -47,7 +47,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '비싼 제조 단가와 막대한 자원 소모로 대량 생산 불가 (1,347대에 불과)',
     ],
     historicalNote: '티거는 기술적 완벽주의와 중장갑 중화력 사상이 결합된 산물이었으나, 연합군의 압도적인 생산력과 보급전 앞에서는 전술적 전과에 머물러야 했던 비운의 명검입니다.',
-    usedInBattleIds: ['kursk', 'normandy', 'bulge'],
+    usedInBattleIds: ['kursk', 'normandy', 'bulge', 'el-alamein'],
     imagePrompt: 'Historical documentary photo, German Panzer VI Tiger I heavy tank in dusty ambush position on the Eastern Front, 1943 Kursk battlefield, 88mm gun aimed forward, realistic weathering, mud on tracks, cinematic dramatic lighting, 8k resolution, photorealistic.',
   },
   {
@@ -95,7 +95,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '복잡한 부품과 자원 부족으로 492대만 생산됨',
     ],
     historicalNote: '킹타이거는 2차 대전 전차 공학의 정점에 달한 장갑과 화력을 지녔으나, 독일의 전략적 자원 파탄과 제공권 상실로 인해 전세를 뒤집지는 못했습니다.',
-    usedInBattleIds: ['normandy', 'bulge'],
+    usedInBattleIds: ['normandy', 'bulge', 'berlin'],
     imagePrompt: 'Historical 1944 Ardennes photo, German Tiger II King Tiger heavy tank advancing through snowy winter forest, long 8.8cm KwK 43 gun with ambush camo paint, mud on heavy tracks, authentic wartime archive look.',
   },
   {
@@ -191,7 +191,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '가솔린 엔진 화재 취약성 (후기형 습식 탄약고 도입으로 대폭 해결됨)',
     ],
     historicalNote: '미국의 자동차 대량생산 라인(포드, GM, 크라이슬러)에서 탄생한 셔먼은 단순한 전차가 아니라 거대한 군수 물류 시스템 그 자체였습니다.',
-    usedInBattleIds: ['normandy', 'bulge', 'okinawa'],
+    usedInBattleIds: ['normandy', 'bulge', 'okinawa', 'el-alamein'],
     imagePrompt: 'Historical 1944 Ardennes winter, US Army M4A3E8 Easy Eight Sherman tank coated in snow camouflage, 76mm gun with muzzle brake, .50 cal machine gun mounted on turret, realistic winter battlefield ambiance.',
   },
   {
@@ -524,7 +524,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '전쟁 말기(1945년 초)에야 소수 배치되어 2차대전 전체 전황에 미친 영향 제한적',
     ],
     historicalNote: '퍼싱은 미국 기갑 교리가 중형전차 만능론에서 벗어나 현대 주력전차(MBT)인 패튼 시리즈로 진화하는 징검다리가 되었습니다.',
-    usedInBattleIds: ['bulge', 'berlin'],
+    usedInBattleIds: ['bulge'],
     imagePrompt: 'Historical 1945 documentary photo, US Army M26 Pershing heavy tank in ruined streets of Cologne with Cathedral in background, long 90mm gun pointed forward, olive drab paint, realistic wartime archive.',
   },
   {
@@ -572,7 +572,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '복잡한 서스펜션 정비 소요',
     ],
     historicalNote: '윈스턴 처칠 수상의 이름을 딴 이 전차는 보병과 함께 진격하는 고전적 방패였으며, 수많은 특수목적 차량으로 진화하여 연합군의 상륙 작전을 승리로 이끌었습니다.',
-    usedInBattleIds: ['normandy'],
+    usedInBattleIds: ['normandy', 'el-alamein'],
     imagePrompt: 'Historical 1944 Normandy battlefield, British Churchill infantry tank advancing through rugged terrain alongside British soldiers, heavy tracks kicking up mud, olive drab scheme with Royal Armoured Corps insignia.',
   },
 
@@ -1189,7 +1189,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '타원익 제조 공정의 높은 생산 난이도',
     ],
     historicalNote: '처칠 수상의 "인류의 역사에서 이토록 적은 사람들에게 이토록 많은 사람들이 빚을 진 적은 없었다"는 명언의 주인공입니다.',
-    usedInBattleIds: ['battle-of-britain', 'normandy'],
+    usedInBattleIds: ['battle-of-britain', 'normandy', 'el-alamein'],
     imagePrompt: 'Historical 1940 Battle of Britain photo, Supermarine Spitfire Mk IX banking sharply over the White Cliffs of Dover, elliptical wings clearly visible, Merlin engine exhaust trails, dramatic sunlight.',
   },
   {
@@ -1237,7 +1237,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '후기형으로 갈수록 기체 중량 증가로 초기형의 경쾌한 선회력 다소 감소',
     ],
     historicalNote: 'Bf 109는 수직면에서의 에너지 파이팅(Boom and Zoom) 전술을 정립하며 현대 공중전 교리를 완성한 전투기입니다.',
-    usedInBattleIds: ['battle-of-britain', 'barbarossa', 'stalingrad', 'kursk'],
+    usedInBattleIds: ['poland-invasion', 'battle-of-britain', 'barbarossa', 'stalingrad', 'kursk', 'el-alamein'],
     imagePrompt: 'Historical 1943 Luftwaffe photograph, Messerschmitt Bf 109 G-6 in winter camouflage on Russian snow airfield, yellow nose cowl, mechanic working on DB 605 engine, high detail vintage aesthetic.',
   },
   {
@@ -1330,7 +1330,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '최고 속도 390km/h로 매우 느려 아군 전투기의 제공권 엄호가 없으면 적 전투기에 일방적 요격당함 (영국 본토 항공전의 교훈)',
     ],
     historicalNote: '슈투카는 근접항공지원(CAS)의 개념을 최초로 완벽하게 증명한 기체로, 전격전 교리의 핵심 축이었습니다.',
-    usedInBattleIds: ['poland-invasion', 'battle-of-britain', 'barbarossa', 'stalingrad'],
+    usedInBattleIds: ['poland-invasion', 'battle-of-britain', 'barbarossa', 'stalingrad', 'el-alamein'],
     imagePrompt: 'Historical 1941 Eastern front photo, German Ju 87 Stuka dive bomber in steep 80-degree screaming dive attack over enemy bridge, fixed landing gear with Jericho sirens, bomb swinging on trapeze arm, authentic archival look.',
   },
   {

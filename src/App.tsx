@@ -3,14 +3,17 @@ import { Navbar, ActiveTab } from './components/Navbar';
 import { TimelineView } from './components/timeline/TimelineView';
 import { WarRoomView } from './components/warroom/WarRoomView';
 import { CatalogView } from './components/catalog/CatalogView';
+import { TechTreeView } from './components/techtree/TechTreeView';
 import { WeaponComparisonView } from './components/compare/WeaponComparisonView';
 import { WeaponDetailModal } from './components/catalog/WeaponDetailModal';
 import { BattleDetailModal } from './components/timeline/BattleDetailModal';
 import { FloatingCompareBar } from './components/compare/FloatingCompareBar';
 import { ImageLightboxModal } from './components/common/ImageLightboxModal';
 import { CommandPaletteModal } from './components/common/CommandPaletteModal';
+import { AiWarAnalystModal } from './components/ai/AiWarAnalystModal';
+import { MilitaryQuizModal } from './components/quiz/MilitaryQuizModal';
 import { Weapon, Battle, TheaterId } from './types/military';
-import { Shield, Sparkles } from 'lucide-react';
+import { Shield, Bot, Award } from 'lucide-react';
 import { soundEngine } from './utils/sound';
 
 export const App: React.FC = () => {
@@ -24,6 +27,9 @@ export const App: React.FC = () => {
   const [selectedBattleForModal, setSelectedBattleForModal] = useState<Battle | null>(null);
   const [lightboxWeapon, setLightboxWeapon] = useState<Weapon | null>(null);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isAiAnalystOpen, setIsAiAnalystOpen] = useState(false);
+  const [selectedScenarioIdForModal, setSelectedScenarioIdForModal] = useState<string | undefined>(undefined);
+  const [isQuizOpen, setIsQuizOpen] = useState(false);
 
   // Global Keyboard Shortcut (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -77,6 +83,8 @@ export const App: React.FC = () => {
         setSearchQuery={setSearchQuery}
         compareCount={comparedWeapons.length}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onOpenAiAnalyst={() => setIsAiAnalystOpen(true)}
+        onOpenQuiz={() => setIsQuizOpen(true)}
       />
 
       {/* Main Content Area */}
@@ -104,6 +112,12 @@ export const App: React.FC = () => {
             onToggleCompare={toggleCompare}
             onSelectBattle={(b) => setSelectedBattleForModal(b)}
             onZoomImage={(w) => setLightboxWeapon(w)}
+          />
+        )}
+
+        {activeTab === 'techtree' && (
+          <TechTreeView
+            onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
           />
         )}
 
@@ -140,6 +154,10 @@ export const App: React.FC = () => {
           setSelectedBattleForModal(battle);
         }}
         onZoomImage={(w) => setLightboxWeapon(w)}
+        onOpenWhatIf={(scenarioId) => {
+          setSelectedScenarioIdForModal(scenarioId);
+          setIsAiAnalystOpen(true);
+        }}
       />
 
       <BattleDetailModal
@@ -148,6 +166,10 @@ export const App: React.FC = () => {
         onSelectWeapon={(weapon) => {
           setSelectedBattleForModal(null);
           setSelectedWeaponForModal(weapon);
+        }}
+        onOpenWhatIf={(scenarioId) => {
+          setSelectedScenarioIdForModal(scenarioId);
+          setIsAiAnalystOpen(true);
         }}
       />
 
@@ -165,6 +187,26 @@ export const App: React.FC = () => {
         onSelectBattle={(b) => setSelectedBattleForModal(b)}
       />
 
+      {/* AI War Analyst & What-If Simulator Modal */}
+      <AiWarAnalystModal
+        isOpen={isAiAnalystOpen}
+        onClose={() => {
+          setIsAiAnalystOpen(false);
+          setSelectedScenarioIdForModal(undefined);
+        }}
+        initialScenarioId={selectedScenarioIdForModal}
+      />
+
+      {/* Military Trivia Quiz & Rank Challenge Modal */}
+      <MilitaryQuizModal
+        isOpen={isQuizOpen}
+        onClose={() => setIsQuizOpen(false)}
+        onSelectWeapon={(w) => {
+          setIsQuizOpen(false);
+          setSelectedWeaponForModal(w);
+        }}
+      />
+
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950/90 py-8 mt-16 text-xs text-slate-500 font-mono">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -174,14 +216,25 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">
-            <span className="flex items-center gap-1 text-slate-400">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              Powered by Google Gemini GenAI & Historical Archives
-            </span>
+            <button
+              onClick={() => setIsAiAnalystOpen(true)}
+              className="flex items-center gap-1 text-amber-400/90 hover:text-amber-300 transition-colors"
+            >
+              <Bot className="w-3.5 h-3.5 text-amber-400" />
+              <span>AI 전술관 (What-If)</span>
+            </button>
+            <span>•</span>
+            <button
+              onClick={() => setIsQuizOpen(true)}
+              className="flex items-center gap-1 text-slate-400 hover:text-amber-300 transition-colors"
+            >
+              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <span>밀덕 퀴즈</span>
+            </button>
             <span>•</span>
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="text-amber-400/80 hover:text-amber-300 underline"
+              className="text-slate-400 hover:text-amber-300 underline"
             >
               빠른 검색 (⌘K)
             </button>

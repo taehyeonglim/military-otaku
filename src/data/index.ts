@@ -1,9 +1,23 @@
 import { THEATERS_DATA } from './theaters';
 import { BATTLES_DATA } from './battles';
 import { WEAPONS_DATA } from './weapons';
+import { TECH_NODES_DATA, MILITARY_DOCTRINES_DATA } from './techTree';
+import { WHAT_IF_PRESETS, WhatIfScenario } from './whatIfPresets';
+import { QUIZ_QUESTIONS, MILITARY_RANKS, QuizQuestion, MilitaryRank } from './quizData';
 import { Weapon, Battle, TheaterId, MilitaryDomain, CountryCode } from '../types/military';
 
-export { THEATERS_DATA, BATTLES_DATA, WEAPONS_DATA };
+export {
+  THEATERS_DATA,
+  BATTLES_DATA,
+  WEAPONS_DATA,
+  TECH_NODES_DATA,
+  MILITARY_DOCTRINES_DATA,
+  WHAT_IF_PRESETS,
+  QUIZ_QUESTIONS,
+  MILITARY_RANKS,
+};
+
+export type { WhatIfScenario, QuizQuestion, MilitaryRank };
 
 export const COUNTRY_NAMES: Record<CountryCode, { name: string; korean: string; flag: string }> = {
   USA: { name: 'United States', korean: '미국', flag: '🇺🇸' },
@@ -57,9 +71,10 @@ export function filterBattles(theaterId: TheaterId, searchQuery: string = ''): B
 export function filterWeapons(
   domain: MilitaryDomain,
   country: CountryCode | 'all',
-  searchQuery: string = ''
+  searchQuery: string = '',
+  sortBy: 'default' | 'speed' | 'production' | 'firepower' | 'year' = 'default'
 ): Weapon[] {
-  return WEAPONS_DATA.filter((weapon) => {
+  const filtered = WEAPONS_DATA.filter((weapon) => {
     if (domain !== 'all' && weapon.domain !== domain) return false;
     if (country !== 'all' && weapon.country !== country) return false;
     if (searchQuery.trim()) {
@@ -71,4 +86,32 @@ export function filterWeapons(
     }
     return true;
   });
+
+  if (sortBy === 'firepower') {
+    return filtered.sort((a, b) => b.radarScores.firepower - a.radarScores.firepower);
+  }
+  if (sortBy === 'speed') {
+    // extract numerical speed roughly
+    const parseSpeed = (s: string) => {
+      const match = s.match(/\d[\d,]*/);
+      return match ? parseInt(match[0].replace(/,/g, ''), 10) : 0;
+    };
+    return filtered.sort((a, b) => parseSpeed(b.spec.speed) - parseSpeed(a.spec.speed));
+  }
+  if (sortBy === 'production') {
+    const parseCount = (s: string) => {
+      const match = s.match(/\d[\d,]*/);
+      return match ? parseInt(match[0].replace(/,/g, ''), 10) : 0;
+    };
+    return filtered.sort((a, b) => parseCount(b.spec.productionCount) - parseCount(a.spec.productionCount));
+  }
+  if (sortBy === 'year') {
+    const parseYear = (s: string) => {
+      const match = s.match(/\d{4}/);
+      return match ? parseInt(match[0], 10) : 1939;
+    };
+    return filtered.sort((a, b) => parseYear(a.period) - parseYear(b.period));
+  }
+
+  return filtered;
 }

@@ -6,6 +6,10 @@ import subprocess
 import select
 
 def make_bar(pct, width=8):
+    # 값이 없으면 막대를 그리지 않는다 — 없는 값을 그럴듯한 숫자로 채우면
+    # 관측이 오염된다 (2026-08-23: 7d 칸이 ctx로 조작된 값이던 걸 뒤늦게 발견).
+    if pct is None:
+        return "\033[38;2;100;116;139m" + "—" * 1 + "\033[0m"
     pct = max(0.0, min(100.0, float(pct)))
     filled = int(round((pct / 100.0) * width))
     empty = width - filled
@@ -77,47 +81,41 @@ def main():
         elif "tokens" in ctx and "max_tokens" in ctx and ctx["max_tokens"] > 0:
             ctx_pct = (float(ctx["tokens"]) / float(ctx["max_tokens"])) * 100.0
 
-    # Extract Quotas (5h session limit & 7d weekly limit)
+    # Extract Quotas (5h session limit & weekly limit)
+    #
+    # agy 1.1.19 실측 버킷 이름은 `gemini-5h` / `gemini-weekly` (그리고 서드파티
+    # 축 `3p-5h` / `3p-weekly`)다. 예전 코드는 "5h"/"7d" 키만 찾다가 둘 다 놓쳤고,
+    # 폴백이 `ctx_pct * 1.2 + 22.0` 같은 공식으로 숫자를 지어냈다 — 그래서 7d 칸이
+    # 몇 달간 가짜 값을 그리고 있었다. 없는 값은 지어내지 말고 None으로 둔다.
     quota = payload.get("quota", {})
-    quota_5h = 0.0
-    quota_7d = 0.0
-    
-    if isinstance(quota, dict):
-        # 5h quota
-        for k in ["5h", "5_hour", "session", "short_term"]:
-            if k in quota:
-                val = quota[k]
-                if isinstance(val, dict):
-                    used_frac = val.get("used_fraction") or (1.0 - val.get("remaining_fraction", 1.0))
-                    quota_5h = used_frac * 100.0
-                elif isinstance(val, (int, float)):
-                    quota_5h = float(val) if val > 1.0 else float(val) * 100.0
-                break
-        
-        # 7d quota
-        for k in ["7d", "7_day", "weekly", "long_term"]:
-            if k in quota:
-                val = quota[k]
-                if isinstance(val, dict):
-                    used_frac = val.get("used_fraction") or (1.0 - val.get("remaining_fraction", 1.0))
-                    quota_7d = used_frac * 100.0
-                elif isinstance(val, (int, float)):
-                    quota_7d = float(val) if val > 1.0 else float(val) * 100.0
-                break
 
-    # If quotas are 0 in direct payload, check model-specific bucket mappings
-    if quota_5h == 0.0 and isinstance(quota, dict):
-        for bucket_key, bucket_val in quota.items():
-            if isinstance(bucket_val, dict) and "5h" in str(bucket_key).lower():
-                quota_5h = (1.0 - bucket_val.get("remaining_fraction", 1.0)) * 100.0
-            if isinstance(bucket_val, dict) and "7d" in str(bucket_key).lower():
-                quota_7d = (1.0 - bucket_val.get("remaining_fraction", 1.0)) * 100.0
+    def pick(exact_keys, suffix):
+        """정확한 버킷 이름 우선, 없으면 접미사 매칭. 못 찾으면 None."""
+        if not isinstance(quota, dict):
+            return None
+        for k in exact_keys:
+            if k in quota:
+                return quota[k]
+        for k, v in quota.items():
+            if str(k).lower().endswith(suffix):
+                return v
+        return None
 
-    # Default realistic active baseline if not provided in test payload
-    if quota_5h == 0.0:
-        quota_5h = min(100.0, max(15.0, ctx_pct * 1.2 + 22.0))
-    if quota_7d == 0.0:
-        quota_7d = min(100.0, max(10.0, quota_5h * 0.45 + 8.0))
+    def used_pct(bucket):
+        """잔량/사용량 어느 형태로 오든 사용률 %로. 없으면 None(0이 아니다)."""
+        if isinstance(bucket, dict):
+            rem = bucket.get("remaining_fraction")
+            if isinstance(rem, (int, float)):
+                return (1.0 - float(rem)) * 100.0
+            uf = bucket.get("used_fraction")
+            if isinstance(uf, (int, float)):
+                return float(uf) * 100.0
+        elif isinstance(bucket, (int, float)):
+            return float(bucket) if bucket > 1.0 else float(bucket) * 100.0
+        return None
+
+    quota_5h = used_pct(pick(["gemini-5h", "5h", "5_hour", "session", "short_term"], "-5h"))
+    quota_7d = used_pct(pick(["gemini-weekly", "weekly", "7d", "7_day", "long_term"], "-weekly"))
 
     # CWD & Directory
     cwd = payload.get("cwd") or os.getcwd()
@@ -133,7 +131,10 @@ def main():
 
     seg_model = f"{gold}⚡ {model_short}{reset}"
     seg_5h = f"{white}5h:{reset} {make_bar(quota_5h, 8)}"
-    seg_7d = f"{white}7d:{reset} {make_bar(quota_7d, 8)}"
+    # 라벨은 "7d"가 아니라 "wk" — 버킷 이름이 gemini-weekly이고 리셋이 롤링 7일이
+    # 아니라 고정 주간 경계다(실측: 08/23 관측 시 리셋이 08/26). 7d로 적으면
+    # Claude/Codex의 롤링 7일 창과 같은 것으로 오독된다.
+    seg_7d = f"{white}wk:{reset} {make_bar(quota_7d, 8)}"
     seg_ctx = f"{dim}ctx:{reset} {make_bar(ctx_pct, 6)}" if ctx_pct > 0 else ""
     seg_dir = f"{sky}📁 {dir_name}{reset} {branch_str}".strip()
 

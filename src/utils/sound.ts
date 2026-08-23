@@ -3,8 +3,7 @@ class TacticalSoundEngine {
   private enabled: boolean = false;
 
   constructor() {
-    // Check saved user preference
-    const saved = localStorage.getItem('ww2_tactical_sound_enabled');
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('ww2_tactical_sound_enabled') : null;
     this.enabled = saved === 'true';
   }
 
@@ -26,7 +25,9 @@ class TacticalSoundEngine {
 
   public setEnabled(val: boolean) {
     this.enabled = val;
-    localStorage.setItem('ww2_tactical_sound_enabled', String(val));
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ww2_tactical_sound_enabled', String(val));
+    }
     if (val) {
       this.initCtx();
       this.playTacticalBlip(880, 0.05);
@@ -58,9 +59,7 @@ class TacticalSoundEngine {
 
       osc.start();
       osc.stop(this.ctx.currentTime + 0.03);
-    } catch {
-      // AudioContext policy suppression fallback
-    }
+    } catch {}
   }
 
   public playSonarPing() {
@@ -105,6 +104,33 @@ class TacticalSoundEngine {
 
       osc.start();
       osc.stop(this.ctx.currentTime + duration);
+    } catch {}
+  }
+
+  public playVictoryFanfare() {
+    if (!this.enabled) return;
+    this.initCtx();
+    if (!this.ctx) return;
+
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        const startTime = this.ctx!.currentTime + idx * 0.08;
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.1, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.15);
+
+        osc.connect(gain);
+        gain.connect(this.ctx!.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + 0.15);
+      });
     } catch {}
   }
 

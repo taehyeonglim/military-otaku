@@ -13,18 +13,22 @@ import {
   Shield,
   ArrowRight,
   Crosshair,
+  Bot,
+  Sparkles,
 } from 'lucide-react';
 
 interface BattleDetailModalProps {
   battle: Battle | null;
   onClose: () => void;
   onSelectWeapon?: (weapon: Weapon) => void;
+  onOpenWhatIf?: (scenarioId?: string) => void;
 }
 
 export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
   battle,
   onClose,
   onSelectWeapon,
+  onOpenWhatIf,
 }) => {
   useEffect(() => {
     if (!battle) return;
@@ -51,6 +55,14 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
     axis_victory: 'bg-red-950/60 border-red-700/60 text-red-300',
     stalemate: 'bg-amber-950/60 border-amber-700/60 text-amber-300',
   };
+
+  const scenarioMap: Record<string, string> = {
+    normandy: 'whatif-normandy-rommel-armor',
+    midway: 'whatif-midway-nagumo-recon',
+    stalingrad: 'whatif-stalingrad-paulus-breakout',
+  };
+
+  const matchedScenarioId = scenarioMap[battle.id];
 
   return (
     <div
@@ -96,6 +108,31 @@ export const BattleDetailModal: React.FC<BattleDetailModalProps> = ({
               <span>전장 위치: <strong className="text-slate-100">{battle.location}</strong></span>
             </div>
           </div>
+
+          {/* AI What-If Scenario Trigger Button */}
+          {onOpenWhatIf && (
+            <div className="bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 p-4 rounded-xl border border-amber-500/30 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Bot className="w-5 h-5 text-amber-400 shrink-0" />
+                <div className="text-xs">
+                  <div className="font-bold text-amber-300">AI 역사적 What-If 전술 분석</div>
+                  <div className="text-slate-400 text-[11px] font-mono">
+                    이 전투에서 다른 전술적 결단이나 전력이 투입되었다면?
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenWhatIf(matchedScenarioId);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-xs flex items-center gap-1 shrink-0 transition-colors shadow-md"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>가상 시뮬레이션</span>
+              </button>
+            </div>
+          )}
 
           {/* Outcome & Significance */}
           <div className="space-y-3">

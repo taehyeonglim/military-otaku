@@ -24,11 +24,28 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
 }) => {
-  const domainIcons = {
-    land: <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />,
-    sea: <Anchor className="w-3.5 h-3.5 text-cyan-400" />,
-    air: <Plane className="w-3.5 h-3.5 text-sky-400" />,
+  const domainMeta = {
+    land: {
+      icon: <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />,
+      label: '육상 (Land)',
+      badgeClass: 'bg-amber-950/60 border-amber-600/40 text-amber-300',
+      cardClass: 'domain-card-land',
+    },
+    sea: {
+      icon: <Anchor className="w-3.5 h-3.5 text-cyan-400" />,
+      label: '해상 (Sea)',
+      badgeClass: 'bg-blue-950/60 border-cyan-600/40 text-cyan-300',
+      cardClass: 'domain-card-sea',
+    },
+    air: {
+      icon: <Plane className="w-3.5 h-3.5 text-sky-400" />,
+      label: '항공 (Air)',
+      badgeClass: 'bg-sky-950/60 border-sky-600/40 text-sky-300',
+      cardClass: 'domain-card-air',
+    },
   };
+
+  const currentDomain = domainMeta[weapon.domain];
 
   const handleSelect = () => {
     soundEngine.playClick();
@@ -48,7 +65,9 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
   };
 
   return (
-    <div className="military-panel rounded-2xl overflow-hidden hover:border-amber-500/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/5 relative">
+    <div
+      className={`military-panel ${currentDomain.cardClass} rounded-2xl overflow-hidden transition-all duration-300 flex flex-col group hover:-translate-y-1 relative`}
+    >
       {/* Top Visual Box */}
       <div className="cursor-pointer relative" onClick={handleSelect}>
         <WeaponVisual weapon={weapon} aspectRatio="video" onZoom={onZoom} />
@@ -75,9 +94,9 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
           {/* Tags Header */}
           <div className="flex items-center justify-between mb-2.5">
             <FlagBadge country={weapon.country} size="sm" />
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/60">
-              {domainIcons[weapon.domain]}
-              <span className="capitalize">{weapon.domain}</span>
+            <div className={`flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded-md border ${currentDomain.badgeClass}`}>
+              {currentDomain.icon}
+              <span className="font-semibold">{currentDomain.label}</span>
             </div>
           </div>
 
@@ -101,7 +120,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
         {/* Bottom Metrics and Action Buttons */}
         <div>
           {/* Quick Stat Bars */}
-          <div className="grid grid-cols-3 gap-2 py-2.5 border-t border-slate-800/80 text-[10px] font-mono text-slate-400 mb-3 bg-slate-900/40 px-2 rounded-lg">
+          <div className="grid grid-cols-3 gap-2 py-2.5 border-t border-slate-800/80 text-[10px] font-mono text-slate-400 mb-3 bg-slate-900/60 px-2 rounded-xl">
             <div>
               <div className="text-slate-500">화력 (Fire)</div>
               <div className="text-amber-400 font-bold text-xs">{weapon.radarScores.firepower}/10</div>

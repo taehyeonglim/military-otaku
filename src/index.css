@@ -1,9 +1,45 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="command"] {
+  --theme-bg-base: #070b10;
+  --theme-bg-surface: rgba(15, 23, 42, 0.85);
+  --theme-bg-subtle: rgba(11, 15, 20, 0.95);
+  --theme-border: rgba(75, 85, 99, 0.3);
+  --theme-border-hover: rgba(245, 158, 11, 0.45);
+  --theme-accent: #f59e0b;
+  --theme-accent-glow: rgba(245, 158, 11, 0.2);
+  --theme-accent-text: #fef3c7;
+}
+
+[data-theme="olive"] {
+  --theme-bg-base: #080d0a;
+  --theme-bg-surface: rgba(16, 26, 20, 0.88);
+  --theme-bg-subtle: rgba(9, 15, 12, 0.96);
+  --theme-border: rgba(34, 197, 94, 0.25);
+  --theme-border-hover: rgba(34, 197, 94, 0.5);
+  --theme-accent: #22c55e;
+  --theme-accent-glow: rgba(34, 197, 94, 0.22);
+  --theme-accent-text: #dcfce7;
+}
+
+[data-theme="nightvision"] {
+  --theme-bg-base: #040906;
+  --theme-bg-surface: rgba(6, 20, 12, 0.9);
+  --theme-bg-subtle: rgba(3, 13, 8, 0.97);
+  --theme-border: rgba(74, 222, 128, 0.3);
+  --theme-border-hover: rgba(74, 222, 128, 0.6);
+  --theme-accent: #4ade80;
+  --theme-accent-glow: rgba(74, 222, 128, 0.3);
+  --theme-accent-text: #86efac;
+}
+
 @layer base {
   body {
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     overflow-x: hidden;
+    background-color: var(--theme-bg-base);
+    transition: background-color 0.4s ease, color 0.4s ease;
   }
 }
 
@@ -31,34 +67,87 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+  background: var(--theme-accent);
 }
 
 /* Glassmorphism & Military Theme Accents */
 .military-panel {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(11, 15, 20, 0.9) 100%);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(75, 85, 99, 0.25);
+  background: linear-gradient(135deg, var(--theme-bg-surface) 0%, var(--theme-bg-subtle) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--theme-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .military-panel:hover {
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: var(--theme-border-hover);
+  box-shadow: 0 12px 40px -4px var(--theme-accent-glow);
 }
 
 .military-panel-highlight {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.85) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.08);
+  background: linear-gradient(135deg, var(--theme-bg-surface) 0%, var(--theme-bg-subtle) 100%);
+  border: 1px solid var(--theme-border-hover);
+  box-shadow: 0 4px 24px -2px var(--theme-accent-glow);
+}
+
+/* Domain Specific Aesthetic Glow & Gradients */
+.domain-card-land {
+  background: linear-gradient(145deg, rgba(20, 24, 20, 0.85) 0%, rgba(10, 13, 10, 0.95) 100%);
+  border-color: rgba(180, 83, 9, 0.25);
+}
+.domain-card-land:hover {
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.15);
+}
+
+.domain-card-sea {
+  background: linear-gradient(145deg, rgba(12, 24, 38, 0.85) 0%, rgba(7, 13, 22, 0.95) 100%);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+.domain-card-sea:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 10px 30px -5px rgba(56, 189, 248, 0.15);
+}
+
+.domain-card-air {
+  background: linear-gradient(145deg, rgba(16, 28, 45, 0.85) 0%, rgba(8, 15, 26, 0.95) 100%);
+  border-color: rgba(14, 165, 233, 0.25);
+}
+.domain-card-air:hover {
+  border-color: rgba(125, 211, 252, 0.55);
+  box-shadow: 0 10px 30px -5px rgba(125, 211, 252, 0.15);
+}
+
+/* Tactical CRT Scanlines for Nightvision theme */
+[data-theme="nightvision"]::before {
+  content: " ";
+  display: block;
+  position: fixed;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+  z-index: 9999;
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+  opacity: 0.75;
 }
 
 /* Tactical Crosshair / HUD Animation */
 @keyframes pulse-subtle {
-  0%, 100% { opacity: 0.8; }
-  50% { opacity: 0.4; }
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.98); }
 }
 
 .animate-pulse-subtle {
   animation: pulse-subtle 3s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
 }
 
 /* Shimmer animation for image loading */

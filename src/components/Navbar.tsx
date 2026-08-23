@@ -1,8 +1,24 @@
-import React, { useState } from 'react';
-import { Shield, Clock, BookOpen, Scale, Search, Compass, X, Volume2, VolumeX } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Shield,
+  Clock,
+  BookOpen,
+  Scale,
+  Search,
+  Compass,
+  X,
+  Volume2,
+  VolumeX,
+  GitFork,
+  Bot,
+  Award,
+  Palette,
+  Check,
+} from 'lucide-react';
 import { soundEngine } from '../utils/sound';
+import { useTacticalTheme, TacticalTheme } from '../utils/theme';
 
-export type ActiveTab = 'timeline' | 'warroom' | 'catalog' | 'compare';
+export type ActiveTab = 'timeline' | 'warroom' | 'catalog' | 'techtree' | 'compare';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -11,6 +27,8 @@ interface NavbarProps {
   setSearchQuery: (query: string) => void;
   compareCount: number;
   onOpenCommandPalette: () => void;
+  onOpenAiAnalyst: () => void;
+  onOpenQuiz: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -20,9 +38,26 @@ export const Navbar: React.FC<NavbarProps> = ({
   setSearchQuery,
   compareCount,
   onOpenCommandPalette,
+  onOpenAiAnalyst,
+  onOpenQuiz,
 }) => {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(soundEngine.isEnabled());
+  const [showThemeMenu, setShowThemeMenu] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  const { theme, changeTheme, allThemes } = useTacticalTheme();
+
+  // Close theme menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setShowThemeMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleToggleSound = () => {
     const newState = soundEngine.toggle();
@@ -32,6 +67,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleTabClick = (tab: ActiveTab) => {
     setActiveTab(tab);
     soundEngine.playClick();
+  };
+
+  const handleSelectTheme = (themeId: TacticalTheme) => {
+    changeTheme(themeId);
+    setShowThemeMenu(false);
+    soundEngine.playTacticalBlip(900, 0.04);
   };
 
   return (
@@ -60,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav className="flex items-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 shrink-0 overflow-x-auto max-w-full">
             <button
               onClick={() => handleTabClick('timeline')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 activeTab === 'timeline'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -72,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => handleTabClick('warroom')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 activeTab === 'warroom'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -84,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => handleTabClick('catalog')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
                 activeTab === 'catalog'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
@@ -95,15 +136,27 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              onClick={() => handleTabClick('techtree')}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
+                activeTab === 'techtree'
+                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+              }`}
+            >
+              <GitFork className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>기술 계통도</span>
+            </button>
+
+            <button
               onClick={() => handleTabClick('compare')}
-              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all relative ${
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all relative shrink-0 ${
                 activeTab === 'compare'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
               }`}
             >
               <Scale className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>1:1 비교</span>
+              <span>비교실</span>
               {compareCount > 0 && (
                 <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[10px] font-bold flex items-center justify-center font-mono">
                   {compareCount}
@@ -112,8 +165,86 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </nav>
 
-          {/* Right Action Tools: Command Palette + Sound FX + Quick Search */}
-          <div className="flex items-center gap-2">
+          {/* Right Action Tools: AI What-If + Quiz + Theme + Sound + Command Palette */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* AI War Analyst Button */}
+            <button
+              onClick={() => {
+                onOpenAiAnalyst();
+                soundEngine.playSonarPing();
+              }}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-400 hover:bg-amber-500/20 text-xs font-mono font-bold transition-all shadow-sm"
+              title="AI 전술 사관 & What-If 시뮬레이터"
+            >
+              <Bot className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">AI 전술관</span>
+            </button>
+
+            {/* Military Trivia Quiz Button */}
+            <button
+              onClick={() => {
+                onOpenQuiz();
+                soundEngine.playClick();
+              }}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-amber-300 hover:border-amber-500/50 text-xs font-mono transition-all"
+              title="밀리터리 고증 퀴즈 & 계급 인증"
+            >
+              <Award className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden lg:inline">고증 퀴즈</span>
+            </button>
+
+            {/* Tactical Visual Theme Mode Switcher Popover */}
+            <div className="relative" ref={themeMenuRef}>
+              <button
+                onClick={() => {
+                  setShowThemeMenu(!showThemeMenu);
+                  soundEngine.playClick();
+                }}
+                className={`p-2 rounded-xl border text-xs font-mono flex items-center gap-1 transition-all ${
+                  showThemeMenu
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-md'
+                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-amber-300 hover:border-slate-700'
+                }`}
+                title="전술 비주얼 테마 변경"
+              >
+                <Palette className="w-4 h-4" />
+              </button>
+
+              {/* Theme Menu Dropdown */}
+              {showThemeMenu && (
+                <div className="absolute right-0 top-full mt-2 w-56 p-2 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1">
+                  <div className="px-2.5 py-1.5 text-[10px] font-mono text-slate-400 font-bold border-b border-slate-800 uppercase tracking-wider">
+                    전술 비주얼 테마
+                  </div>
+                  {allThemes.map((t) => {
+                    const isCurrent = theme === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => handleSelectTheme(t.id)}
+                        className={`w-full text-left p-2 rounded-xl text-xs font-mono flex items-center justify-between transition-all ${
+                          isCurrent
+                            ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40'
+                            : 'text-slate-300 hover:bg-slate-900 hover:text-slate-100'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm">{t.badge}</span>
+                          <div>
+                            <div>{t.name}</div>
+                            <div className="text-[10px] text-slate-500 truncate font-normal">
+                              {t.description.split(' ')[0]}
+                            </div>
+                          </div>
+                        </div>
+                        {isCurrent && <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Quick Command Palette Button (Cmd+K) */}
             <button
               onClick={() => {
@@ -124,7 +255,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="빠른 검색 (Cmd+K / Ctrl+K)"
             >
               <Search className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-[11px]">빠른 검색</span>
               <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 border border-slate-700">⌘K</kbd>
             </button>
 

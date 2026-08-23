@@ -44,7 +44,14 @@ export const RadarChart: React.FC<RadarChartProps> = ({
 
   return (
     <div className="flex flex-col items-center">
-      <svg width={size} height={size} className="overflow-visible select-none">
+      <svg width={size} height={size} className="overflow-visible select-none drop-shadow-md">
+        <defs>
+          <filter id="radar-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+
         {/* Background Grid Circles / Polygons */}
         {levels.map((level) => {
           const points = AXES.map((_, i) => {
@@ -57,15 +64,15 @@ export const RadarChart: React.FC<RadarChartProps> = ({
               <polygon
                 points={points}
                 fill="none"
-                stroke="rgba(148, 163, 184, 0.12)"
-                strokeWidth="1"
+                stroke={level === 10 ? 'rgba(148, 163, 184, 0.3)' : 'rgba(148, 163, 184, 0.12)'}
+                strokeWidth={level === 10 ? '1.5' : '1'}
                 strokeDasharray={level === 10 ? 'none' : '2,2'}
               />
               {/* Level value indicators */}
               <text
-                x={center + 3}
-                y={center - (level / 10) * radius + 3}
-                className="text-[9px] font-mono fill-slate-600"
+                x={center + 4}
+                y={center - (level / 10) * radius + 4}
+                className="text-[9px] font-mono fill-slate-500 font-bold"
               >
                 {level}
               </text>
@@ -83,7 +90,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
               y1={center}
               x2={x}
               y2={y}
-              stroke="rgba(148, 163, 184, 0.2)"
+              stroke="rgba(148, 163, 184, 0.22)"
               strokeWidth="1"
             />
           );
@@ -105,7 +112,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({
                 stroke={item.color}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
-                className="transition-all duration-300 drop-shadow-md"
+                filter="url(#radar-glow)"
+                className="transition-all duration-300"
               />
               {AXES.map((axis, i) => {
                 const val = item.scores[axis.key];
@@ -115,10 +123,11 @@ export const RadarChart: React.FC<RadarChartProps> = ({
                     key={i}
                     cx={x}
                     cy={y}
-                    r="4"
+                    r="4.5"
                     fill={item.color}
                     stroke="#0b0f14"
                     strokeWidth="2"
+                    className="shadow-sm"
                   />
                 );
               })}
@@ -137,7 +146,6 @@ export const RadarChart: React.FC<RadarChartProps> = ({
           if (Math.cos(angle) > 0.3) textAnchor = 'start';
           if (Math.cos(angle) < -0.3) textAnchor = 'end';
 
-          // If single series and showValues, show score
           const primaryScore = series[0]?.scores[axis.key];
 
           return (
@@ -146,7 +154,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
                 x={x}
                 y={y + (showValues && series.length === 1 ? -2 : 4)}
                 textAnchor={textAnchor}
-                className="text-[11px] font-semibold fill-slate-300 tracking-tight"
+                className="text-[11px] font-bold fill-slate-200 tracking-tight"
               >
                 {axis.shortLabel}
               </text>
@@ -155,7 +163,7 @@ export const RadarChart: React.FC<RadarChartProps> = ({
                   x={x}
                   y={y + 11}
                   textAnchor={textAnchor}
-                  className="text-[10px] font-mono font-bold fill-amber-400"
+                  className="text-[10px] font-mono font-extrabold fill-amber-400"
                 >
                   {primaryScore}
                 </text>
@@ -167,14 +175,14 @@ export const RadarChart: React.FC<RadarChartProps> = ({
 
       {/* Legend for multi-series */}
       {showLegend && (
-        <div className="flex flex-wrap gap-4 mt-3 justify-center text-xs font-mono">
+        <div className="flex flex-wrap gap-3 mt-3 justify-center text-xs font-mono">
           {series.map((s, idx) => (
-            <div key={idx} className="flex items-center gap-1.5 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-800">
+            <div key={idx} className="flex items-center gap-1.5 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/80 shadow-md">
               <span
                 className="w-3 h-3 rounded-full shadow-sm"
                 style={{ backgroundColor: s.color }}
               />
-              <span className="text-slate-200 font-bold">{s.name}</span>
+              <span className="text-slate-100 font-bold">{s.name}</span>
             </div>
           ))}
         </div>

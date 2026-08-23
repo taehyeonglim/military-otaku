@@ -7,6 +7,10 @@ import {
   getBattlesForWeapon,
   WEAPONS_DATA,
   BATTLES_DATA,
+  TECH_NODES_DATA,
+  MILITARY_DOCTRINES_DATA,
+  WHAT_IF_PRESETS,
+  QUIZ_QUESTIONS,
 } from '../src/data';
 
 console.log('🧪 Starting Automated Functionality & Edge Case Unit Tests...\n');
@@ -30,6 +34,7 @@ assert(getWeaponById('non-existent-id') === undefined, 'getWeaponById returns un
 
 // Test 2: getBattleById
 assert(getBattleById('stalingrad')?.koreanName === '스탈린그라드 전투', 'getBattleById returns correct Stalingrad');
+assert(getBattleById('el-alamein')?.koreanName.includes('엘 알라메인'), 'getBattleById returns correct El Alamein');
 assert(getBattleById('non-existent-id') === undefined, 'getBattleById returns undefined for non-existent ID');
 
 // Test 3: filterBattles by theater
@@ -70,15 +75,27 @@ assert(jetQuery.length === 1 && jetQuery[0].id === 'me-262', 'filterWeapons find
 const kingTigerQuery = filterWeapons('all', 'all', '킹타이거');
 assert(kingTigerQuery.length === 1 && kingTigerQuery[0].id === 'tiger-2', 'filterWeapons finds Tiger II by nickname');
 
-// Test 8: getWeaponsForBattle
+// Test 8: filterWeapons sorting
+const sortedByFirepower = filterWeapons('all', 'all', '', 'firepower');
+assert(sortedByFirepower[0].radarScores.firepower >= sortedByFirepower[1].radarScores.firepower, 'filterWeapons sorts by firepower correctly');
+
+// Test 9: getWeaponsForBattle
 const kursk = getBattleById('kursk')!;
 const kurskWeapons = getWeaponsForBattle(kursk);
 assert(kurskWeapons.length === kursk.keyWeaponIds.length, 'getWeaponsForBattle resolves all keyWeaponIds');
 
-// Test 9: getBattlesForWeapon
+// Test 10: getBattlesForWeapon
 const t34 = getWeaponById('t-34-85')!;
 const t34Battles = getBattlesForWeapon(t34);
 assert(t34Battles.length === t34.usedInBattleIds.length, 'getBattlesForWeapon resolves all usedInBattleIds');
+
+// Test 11: Tech tree data completeness
+assert(TECH_NODES_DATA.length >= 10, 'Tech tree contains at least 10 evolution nodes');
+assert(MILITARY_DOCTRINES_DATA.length === 5, 'Military doctrines defined for all 5 major powers');
+
+// Test 12: What-If Presets & Quiz Data
+assert(WHAT_IF_PRESETS.length >= 5, 'Contains at least 5 What-If tactical simulation presets');
+assert(QUIZ_QUESTIONS.length >= 12, 'Contains at least 12 trivia quiz questions');
 
 console.log(`\n📊 Unit Test Results: ${passCount} Passed, ${failCount} Failed.`);
 
