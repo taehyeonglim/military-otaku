@@ -9,7 +9,6 @@ import { BattleDetailModal } from './components/timeline/BattleDetailModal';
 import { FloatingCompareBar } from './components/compare/FloatingCompareBar';
 import { ImageLightboxModal } from './components/common/ImageLightboxModal';
 import { CommandPaletteModal } from './components/common/CommandPaletteModal';
-import { GeminiStatuslineBar } from './components/common/GeminiStatuslineBar';
 import { Weapon, Battle, TheaterId } from './types/military';
 import { Shield, Sparkles } from 'lucide-react';
 import { soundEngine } from './utils/sound';
@@ -191,9 +190,6 @@ export const App: React.FC = () => {
           </div>
         </div>
       </footer>
-
-      {/* Sticky Bottom Gemini Statusline Quota Bar */}
-      <GeminiStatuslineBar />
     </div>
   );
 };
