@@ -1,0 +1,131 @@
+import React, { useState } from 'react';
+import { Navbar, ActiveTab } from './components/Navbar';
+import { TimelineView } from './components/timeline/TimelineView';
+import { CatalogView } from './components/catalog/CatalogView';
+import { WeaponComparisonView } from './components/compare/WeaponComparisonView';
+import { WeaponDetailModal } from './components/catalog/WeaponDetailModal';
+import { BattleDetailModal } from './components/timeline/BattleDetailModal';
+import { Weapon, Battle, TheaterId } from './types/military';
+import { Shield, Sparkles } from 'lucide-react';
+
+export const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<ActiveTab>('timeline');
+  const [selectedTheater, setSelectedTheater] = useState<TheaterId>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [comparedWeapons, setComparedWeapons] = useState<Weapon[]>([]);
+
+  // Cross-modal navigation states
+  const [selectedWeaponForModal, setSelectedWeaponForModal] = useState<Weapon | null>(null);
+  const [selectedBattleForModal, setSelectedBattleForModal] = useState<Battle | null>(null);
+
+  const toggleCompare = (weapon: Weapon) => {
+    if (comparedWeapons.some((w) => w.id === weapon.id)) {
+      setComparedWeapons(comparedWeapons.filter((w) => w.id !== weapon.id));
+    } else {
+      if (comparedWeapons.length >= 3) {
+        alert('1:1 비교 분석은 최대 3종까지 동시에 선택할 수 있습니다.');
+        return;
+      }
+      setComparedWeapons([...comparedWeapons, weapon]);
+    }
+  };
+
+  const addCompare = (weapon: Weapon) => {
+    if (comparedWeapons.length >= 3) {
+      alert('1:1 비교 분석은 최대 3종까지 동시에 선택할 수 있습니다.');
+      return;
+    }
+    if (!comparedWeapons.some((w) => w.id === weapon.id)) {
+      setComparedWeapons([...comparedWeapons, weapon]);
+    }
+  };
+
+  const removeCompare = (weapon: Weapon) => {
+    setComparedWeapons(comparedWeapons.filter((w) => w.id !== weapon.id));
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0b0f14] text-slate-200 flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+      {/* Top Sticky Navigation */}
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        selectedTheater={selectedTheater}
+        setSelectedTheater={setSelectedTheater}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        compareCount={comparedWeapons.length}
+      />
+
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeTab === 'timeline' && (
+          <TimelineView
+            selectedTheater={selectedTheater}
+            setSelectedTheater={setSelectedTheater}
+            searchQuery={searchQuery}
+            onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
+          />
+        )}
+
+        {activeTab === 'catalog' && (
+          <CatalogView
+            searchQuery={searchQuery}
+            comparedWeapons={comparedWeapons}
+            onToggleCompare={toggleCompare}
+            onSelectBattle={(b) => setSelectedBattleForModal(b)}
+          />
+        )}
+
+        {activeTab === 'compare' && (
+          <WeaponComparisonView
+            comparedWeapons={comparedWeapons}
+            onRemoveWeapon={removeCompare}
+            onAddWeapon={addCompare}
+            onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
+          />
+        )}
+      </main>
+
+      {/* Global Modals for Cross-Navigation */}
+      <WeaponDetailModal
+        weapon={selectedWeaponForModal}
+        onClose={() => setSelectedWeaponForModal(null)}
+        onSelectBattle={(battle) => {
+          setSelectedWeaponForModal(null);
+          setSelectedBattleForModal(battle);
+        }}
+      />
+
+      <BattleDetailModal
+        battle={selectedBattleForModal}
+        onClose={() => setSelectedBattleForModal(null)}
+        onSelectWeapon={(weapon) => {
+          setSelectedBattleForModal(null);
+          setSelectedWeaponForModal(weapon);
+        }}
+      />
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 bg-slate-950/80 py-8 mt-16 text-xs text-slate-500 font-mono">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4 text-amber-500" />
+            <span>WWII Military Historical Archive • 1939-1945 Chronology</span>
+          </div>
+
+          <div className="flex items-center gap-4 text-[11px]">
+            <span className="flex items-center gap-1 text-slate-400">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              Powered by Google Gemini GenAI
+            </span>
+            <span>•</span>
+            <span>GitHub Pages 정적 호스팅 지원</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;

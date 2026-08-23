@@ -1,0 +1,248 @@
+import React, { useState } from 'react';
+import { Weapon } from '../../types/military';
+import { WEAPONS_DATA } from '../../data';
+import { WeaponVisual } from '../common/WeaponVisual';
+import { FlagBadge } from '../common/FlagBadge';
+import { RadarChart } from '../common/RadarChart';
+import { Scale, X, ArrowLeftRight } from 'lucide-react';
+
+interface WeaponComparisonViewProps {
+  comparedWeapons: Weapon[];
+  onRemoveWeapon: (weapon: Weapon) => void;
+  onAddWeapon: (weapon: Weapon) => void;
+  onSelectWeapon: (weapon: Weapon) => void;
+}
+
+const SERIES_COLORS = [
+  { color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.2)' },
+  { color: '#38bdf8', fill: 'rgba(56, 189, 248, 0.2)' },
+  { color: '#a855f7', fill: 'rgba(168, 85, 247, 0.2)' },
+];
+
+export const WeaponComparisonView: React.FC<WeaponComparisonViewProps> = ({
+  comparedWeapons,
+  onRemoveWeapon,
+  onAddWeapon,
+  onSelectWeapon,
+}) => {
+  const [selectedToAdd, setSelectedToAdd] = useState<string>('');
+
+  const handleAdd = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const id = e.target.value;
+    if (!id) return;
+    const target = WEAPONS_DATA.find((w) => w.id === id);
+    if (target && !comparedWeapons.some((w) => w.id === target.id)) {
+      onAddWeapon(target);
+    }
+    setSelectedToAdd('');
+  };
+
+  const radarSeries = comparedWeapons.map((w, idx) => ({
+    name: w.koreanName,
+    scores: w.radarScores,
+    color: SERIES_COLORS[idx % SERIES_COLORS.length].color,
+    fillColor: SERIES_COLORS[idx % SERIES_COLORS.length].fill,
+  }));
+
+  // Preset match-ups for quick 1-click comparison
+  const presetMatchups = [
+    {
+      title: '동부전선 기갑 대결',
+      desc: '티거 I vs T-34-85 vs 판터 G형',
+      ids: ['tiger-1', 't-34-85', 'panther-g'],
+    },
+    {
+      title: '서유럽 상공의 에이스',
+      desc: '스피트파이어 vs Bf 109 vs 머스탱',
+      ids: ['supermarine-spitfire', 'messerschmitt-bf109', 'p-51d-mustang'],
+    },
+    {
+      title: '태평양 해상 거함 결전',
+      desc: '엔터프라이즈 항모 vs 야마토 전함 vs 아이오와',
+      ids: ['uss-enterprise-cv6', 'yamato', 'uss-iowa-bb61'],
+    },
+  ];
+
+  const loadPreset = (ids: string[]) => {
+    const targets = ids.map((id) => WEAPONS_DATA.find((w) => w.id === id)).filter((w): w is Weapon => Boolean(w));
+    // Clear and add
+    comparedWeapons.forEach((w) => onRemoveWeapon(w));
+    targets.forEach((w) => onAddWeapon(w));
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header & Matchup Presets */}
+      <div className="military-panel rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold font-cinzel text-slate-100 flex items-center gap-2">
+              <Scale className="w-6 h-6 text-amber-400" />
+              결전병기 1:1 비교 분석기 (Comparison Matrix)
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              최대 3종의 결전병기를 나란히 배치하여 5축 전투력 레이더 차트 및 정밀 제원을 상호 비교합니다.
+            </p>
+          </div>
+
+          {/* Add Dropdown */}
+          <div className="flex items-center gap-2">
+            <select
+              value={selectedToAdd}
+              onChange={handleAdd}
+              disabled={comparedWeapons.length >= 3}
+              className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500 font-mono disabled:opacity-50"
+            >
+              <option value="">+ 비교할 무기 추가 선택...</option>
+              {WEAPONS_DATA.filter((w) => !comparedWeapons.some((cw) => cw.id === w.id)).map((w) => (
+                <option key={w.id} value={w.id}>
+                  [{w.country}] {w.koreanName} ({w.name})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Quick Presets */}
+        <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+          <span className="text-xs font-mono text-slate-400 flex items-center gap-1 mr-1">
+            <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400" />
+            추천 매치업:
+          </span>
+          {presetMatchups.map((pm, idx) => (
+            <button
+              key={idx}
+              onClick={() => loadPreset(pm.ids)}
+              className="px-3 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs font-mono text-slate-300 hover:text-amber-300 border border-slate-700/80 transition-colors"
+            >
+              {pm.title} ({pm.desc})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {comparedWeapons.length === 0 ? (
+        <div className="text-center py-20 bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl p-6">
+          <Scale className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-300">비교함에 추가된 결전병기가 없습니다.</h3>
+          <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            카탈로그에서 "비교 추가" 버튼을 누르거나 상단의 "추천 매치업" 버튼을 클릭하여 스펙을 비교해보세요.
+          </p>
+          <button
+            onClick={() => loadPreset(['tiger-1', 't-34-85', 'm4a3e8-sherman'])}
+            className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs font-mono shadow-md"
+          >
+            기본 3대 전차 매치업 불러오기 (Tiger vs T-34 vs Sherman)
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {/* Radar Comparison Chart Panel */}
+          <div className="military-panel rounded-2xl p-6 flex flex-col items-center">
+            <h3 className="text-sm font-bold font-mono text-amber-400 mb-4 flex items-center gap-2">
+              <Scale className="w-4 h-4 text-amber-400" />
+              오버레이 레이더 전투 능력치 비교 (Radar Capability Matrix)
+            </h3>
+            <RadarChart series={radarSeries} size={320} showLegend={true} />
+          </div>
+
+          {/* Side-by-Side Comparison Table */}
+          <div className="overflow-x-auto">
+            <div className="min-w-[700px] grid grid-cols-4 gap-4">
+              {/* Header / Labels Column */}
+              <div className="space-y-3 font-mono text-xs text-slate-400 pt-36">
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">국가 / 병과</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">주무장 (Main Weapon)</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">방호력 (Armor)</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">최고 속도 (Speed)</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">작전 반경 / 항속거리</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">전투 중량 / 승무원</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">총 생산 수량</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">화력 / 기동 / 방호</div>
+                <div className="p-2.5 bg-slate-900/60 rounded-lg border border-slate-800">전략적 의의 요약</div>
+              </div>
+
+              {/* Weapon Columns (Up to 3) */}
+              {comparedWeapons.map((weapon, idx) => (
+                <div
+                  key={weapon.id}
+                  className="military-panel rounded-2xl p-4 flex flex-col justify-between border-t-4 transition-all"
+                  style={{ borderTopColor: SERIES_COLORS[idx % SERIES_COLORS.length].color }}
+                >
+                  {/* Top Weapon Card */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <FlagBadge country={weapon.country} size="sm" />
+                      <button
+                        onClick={() => onRemoveWeapon(weapon)}
+                        className="p-1 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800"
+                        title="제거"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="cursor-pointer" onClick={() => onSelectWeapon(weapon)}>
+                      <WeaponVisual weapon={weapon} aspectRatio="video" showOverlay={false} />
+                    </div>
+
+                    <div>
+                      <h4
+                        onClick={() => onSelectWeapon(weapon)}
+                        className="text-sm font-bold text-slate-100 hover:text-amber-300 cursor-pointer"
+                      >
+                        {weapon.koreanName}
+                      </h4>
+                      <p className="text-[11px] font-mono text-slate-400 truncate">{weapon.name}</p>
+                    </div>
+
+                    {/* Spec Rows */}
+                    <div className="space-y-3 font-mono text-xs pt-2">
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200">
+                        {weapon.category}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200 truncate">
+                        {weapon.spec.caliber || '-'}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200 truncate">
+                        {weapon.spec.armor || '-'}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200">
+                        {weapon.spec.speed}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200">
+                        {weapon.spec.range}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-slate-200">
+                        {weapon.spec.weight} ({weapon.spec.crew}명)
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-amber-400 font-bold">
+                        {weapon.spec.productionCount}
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 flex justify-between text-[11px]">
+                        <span className="text-amber-400">화력 {weapon.radarScores.firepower}</span>
+                        <span className="text-sky-400">기동 {weapon.radarScores.mobility}</span>
+                        <span className="text-emerald-400">방호 {weapon.radarScores.armorProtection}</span>
+                      </div>
+
+                      <div className="p-2.5 bg-slate-900/90 rounded-lg border border-slate-800 text-[11px] text-slate-300 font-sans leading-relaxed line-clamp-3">
+                        {weapon.summary}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
