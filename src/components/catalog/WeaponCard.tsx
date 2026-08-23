@@ -2,7 +2,8 @@ import React from 'react';
 import { Weapon } from '../../types/military';
 import { WeaponVisual } from '../common/WeaponVisual';
 import { FlagBadge } from '../common/FlagBadge';
-import { Plane, ShieldAlert, Anchor, Plus, Check, ChevronRight } from 'lucide-react';
+import { Plane, ShieldAlert, Anchor, Plus, Check, ChevronRight, Star } from 'lucide-react';
+import { soundEngine } from '../../utils/sound';
 
 interface WeaponCardProps {
   weapon: Weapon;
@@ -10,6 +11,8 @@ interface WeaponCardProps {
   isCompared: boolean;
   onToggleCompare: (weapon: Weapon) => void;
   onZoom?: (weapon: Weapon) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: (weapon: Weapon) => void;
 }
 
 export const WeaponCard: React.FC<WeaponCardProps> = ({
@@ -18,6 +21,8 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
   isCompared,
   onToggleCompare,
   onZoom,
+  isFavorite = false,
+  onToggleFavorite,
 }) => {
   const domainIcons = {
     land: <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />,
@@ -25,11 +30,43 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
     air: <Plane className="w-3.5 h-3.5 text-sky-400" />,
   };
 
+  const handleSelect = () => {
+    soundEngine.playClick();
+    onSelect(weapon);
+  };
+
+  const handleCompare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    soundEngine.playTacticalBlip(isCompared ? 500 : 900, 0.04);
+    onToggleCompare(weapon);
+  };
+
+  const handleFavorite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    soundEngine.playTacticalBlip(isFavorite ? 600 : 1200, 0.05);
+    if (onToggleFavorite) onToggleFavorite(weapon);
+  };
+
   return (
-    <div className="military-panel rounded-2xl overflow-hidden hover:border-amber-500/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/5">
+    <div className="military-panel rounded-2xl overflow-hidden hover:border-amber-500/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/5 relative">
       {/* Top Visual Box */}
-      <div className="cursor-pointer relative" onClick={() => onSelect(weapon)}>
+      <div className="cursor-pointer relative" onClick={handleSelect}>
         <WeaponVisual weapon={weapon} aspectRatio="video" onZoom={onZoom} />
+
+        {/* Favorite Bookmark Badge */}
+        {onToggleFavorite && (
+          <button
+            onClick={handleFavorite}
+            className={`absolute top-2.5 right-2.5 p-1.5 rounded-lg backdrop-blur-md transition-all z-10 ${
+              isFavorite
+                ? 'bg-amber-500 text-slate-950 shadow-md scale-110'
+                : 'bg-black/60 text-slate-400 hover:text-amber-300 hover:bg-black/80'
+            }`}
+            title={isFavorite ? '즐겨찾기 해제' : '즐겨찾기에 추가'}
+          >
+            <Star className={`w-3.5 h-3.5 ${isFavorite ? 'fill-slate-950' : ''}`} />
+          </button>
+        )}
       </div>
 
       {/* Card Content Body */}
@@ -46,7 +83,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
 
           {/* Title & Korean Name */}
           <h3
-            onClick={() => onSelect(weapon)}
+            onClick={handleSelect}
             className="text-base font-bold text-slate-100 group-hover:text-amber-300 transition-colors cursor-pointer"
           >
             {weapon.koreanName}
@@ -82,7 +119,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
           {/* Action Row */}
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
             <button
-              onClick={() => onToggleCompare(weapon)}
+              onClick={handleCompare}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
                 isCompared
                   ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 font-bold'
@@ -95,7 +132,7 @@ export const WeaponCard: React.FC<WeaponCardProps> = ({
             </button>
 
             <button
-              onClick={() => onSelect(weapon)}
+              onClick={handleSelect}
               className="flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors group-hover:translate-x-0.5"
             >
               <span>상세 제원</span>

@@ -3,7 +3,18 @@ import { Weapon, MilitaryDomain, CountryCode, Battle } from '../../types/militar
 import { WEAPONS_DATA, COUNTRY_NAMES, DOMAIN_LABELS } from '../../data';
 import { WeaponCard } from './WeaponCard';
 import { WeaponDetailModal } from './WeaponDetailModal';
-import { Shield, Plane, ShieldAlert, Anchor, SlidersHorizontal, ArrowUpDown, Tag } from 'lucide-react';
+import { useFavorites } from '../../utils/favorites';
+import { soundEngine } from '../../utils/sound';
+import {
+  Shield,
+  Plane,
+  ShieldAlert,
+  Anchor,
+  SlidersHorizontal,
+  ArrowUpDown,
+  Tag,
+  Star,
+} from 'lucide-react';
 
 interface CatalogViewProps {
   searchQuery: string;
@@ -25,6 +36,9 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [sortBy, setSortBy] = useState<'default' | 'firepower' | 'mobility' | 'armor' | 'production'>('default');
   const [activeWeaponModal, setActiveWeaponModal] = useState<Weapon | null>(null);
   const [activeTagFilter, setActiveTagFilter] = useState<string | null>(null);
+  const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
+
+  const { favorites, toggleFavorite, isFavorite } = useFavorites();
 
   const countries: (CountryCode | 'all')[] = ['all', 'USA', 'GER', 'URS', 'GBR', 'JPN'];
 
@@ -44,9 +58,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
   const filteredWeapons = useMemo(() => {
     let result = WEAPONS_DATA.filter((weapon) => {
+      if (onlyFavorites && !favorites.includes(weapon.id)) return false;
       if (selectedDomain !== 'all' && weapon.domain !== selectedDomain) return false;
       if (selectedCountry !== 'all' && weapon.country !== selectedCountry) return false;
-      
+
       if (activeTagFilter) {
         const matchTag =
           weapon.category.includes(activeTagFilter) ||
@@ -76,7 +91,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     }
 
     return result;
-  }, [selectedDomain, selectedCountry, activeTagFilter, searchQuery, sortBy]);
+  }, [selectedDomain, selectedCountry, activeTagFilter, onlyFavorites, favorites, searchQuery, sortBy]);
 
   const domainIconMap: Record<MilitaryDomain, React.ReactNode> = {
     all: <Shield className="w-4 h-4" />,
@@ -89,14 +104,17 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     <div className="space-y-6">
       {/* Filters & Control Panel */}
       <div className="military-panel rounded-2xl p-4 sm:p-6 space-y-4">
-        {/* Domain Tabs & Sort Row */}
+        {/* Domain Tabs, Favorites, and Sort Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          {/* Domain Tabs */}
+          {/* Domain Tabs & Favorite toggle */}
           <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800">
             {(['all', 'land', 'sea', 'air'] as MilitaryDomain[]).map((dom) => (
               <button
                 key={dom}
-                onClick={() => setSelectedDomain(dom)}
+                onClick={() => {
+                  setSelectedDomain(dom);
+                  soundEngine.playClick();
+                }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
                   selectedDomain === dom
                     ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
@@ -107,6 +125,24 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 <span>{DOMAIN_LABELS[dom].label}</span>
               </button>
             ))}
+
+            <div className="w-[1px] h-5 bg-slate-800 mx-1 hidden sm:block" />
+
+            {/* Favorite Filter Toggle */}
+            <button
+              onClick={() => {
+                setOnlyFavorites(!onlyFavorites);
+                soundEngine.playTacticalBlip(onlyFavorites ? 500 : 1000, 0.05);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+                onlyFavorites
+                  ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
+                  : 'text-amber-400/80 hover:text-amber-300 hover:bg-slate-800/60'
+              }`}
+            >
+              <Star className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-slate-950' : 'fill-amber-400/20'}`} />
+              <span>즐겨찾기 ({favorites.length})</span>
+            </button>
           </div>
 
           {/* Sort By Dropdown */}
@@ -115,7 +151,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             <span>정렬 기준:</span>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
+              onChange={(e) => {
+                setSortBy(e.target.value as any);
+                soundEngine.playClick();
+              }}
               className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 font-mono"
             >
               <option value="default">기본 고증 분류순</option>
@@ -131,17 +170,20 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/60">
           <span className="text-xs font-mono text-slate-400 flex items-center gap-1 mr-1">
             <Tag className="w-3.5 h-3.5 text-amber-400" />
-            분류:
+            특수병과:
           </span>
           {quickTags.map((tag) => {
             const isTagActive = activeTagFilter === tag.query;
             return (
               <button
                 key={tag.query}
-                onClick={() => setActiveTagFilter(isTagActive ? null : tag.query)}
+                onClick={() => {
+                  setActiveTagFilter(isTagActive ? null : tag.query);
+                  soundEngine.playClick();
+                }}
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono transition-all ${
                   isTagActive
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60 font-bold'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/60 font-bold shadow-sm'
                     : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
                 }`}
               >
@@ -163,7 +205,10 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
             return (
               <button
                 key={c}
-                onClick={() => setSelectedCountry(c)}
+                onClick={() => {
+                  setSelectedCountry(c);
+                  soundEngine.playClick();
+                }}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono transition-all ${
                   isSelected
                     ? 'bg-slate-700 text-amber-300 font-bold border border-amber-500/50 shadow-sm'
@@ -201,6 +246,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
                 isCompared={isCompared}
                 onToggleCompare={onToggleCompare}
                 onZoom={onZoomImage}
+                isFavorite={isFavorite(weapon.id)}
+                onToggleFavorite={(w) => toggleFavorite(w.id)}
               />
             );
           })}
@@ -214,6 +261,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
               setSelectedDomain('all');
               setSelectedCountry('all');
               setActiveTagFilter(null);
+              setOnlyFavorites(false);
             }}
             className="mt-3 text-xs text-amber-400 underline font-mono"
           >

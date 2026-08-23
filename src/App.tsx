@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { TimelineView } from './components/timeline/TimelineView';
+import { WarRoomView } from './components/warroom/WarRoomView';
 import { CatalogView } from './components/catalog/CatalogView';
 import { WeaponComparisonView } from './components/compare/WeaponComparisonView';
 import { WeaponDetailModal } from './components/catalog/WeaponDetailModal';
 import { BattleDetailModal } from './components/timeline/BattleDetailModal';
 import { FloatingCompareBar } from './components/compare/FloatingCompareBar';
 import { ImageLightboxModal } from './components/common/ImageLightboxModal';
+import { CommandPaletteModal } from './components/common/CommandPaletteModal';
 import { Weapon, Battle, TheaterId } from './types/military';
 import { Shield, Sparkles } from 'lucide-react';
+import { soundEngine } from './utils/sound';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('timeline');
@@ -20,6 +23,19 @@ export const App: React.FC = () => {
   const [selectedWeaponForModal, setSelectedWeaponForModal] = useState<Weapon | null>(null);
   const [selectedBattleForModal, setSelectedBattleForModal] = useState<Battle | null>(null);
   const [lightboxWeapon, setLightboxWeapon] = useState<Weapon | null>(null);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  // Global Keyboard Shortcut (Cmd+K / Ctrl+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const toggleCompare = (weapon: Weapon) => {
     if (comparedWeapons.some((w) => w.id === weapon.id)) {
@@ -57,11 +73,10 @@ export const App: React.FC = () => {
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        selectedTheater={selectedTheater}
-        setSelectedTheater={setSelectedTheater}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         compareCount={comparedWeapons.length}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Main Content Area */}
@@ -71,6 +86,13 @@ export const App: React.FC = () => {
             selectedTheater={selectedTheater}
             setSelectedTheater={setSelectedTheater}
             searchQuery={searchQuery}
+            onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
+          />
+        )}
+
+        {activeTab === 'warroom' && (
+          <WarRoomView
+            onSelectBattle={(b) => setSelectedBattleForModal(b)}
             onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
           />
         )}
@@ -101,7 +123,10 @@ export const App: React.FC = () => {
         <FloatingCompareBar
           comparedWeapons={comparedWeapons}
           onRemoveWeapon={removeCompare}
-          onOpenCompareTab={() => setActiveTab('compare')}
+          onOpenCompareTab={() => {
+            setActiveTab('compare');
+            soundEngine.playClick();
+          }}
           onClearAll={clearAllCompare}
         />
       )}
@@ -132,12 +157,20 @@ export const App: React.FC = () => {
         onClose={() => setLightboxWeapon(null)}
       />
 
+      {/* Quick Command Palette Spotlight Modal */}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelectWeapon={(w) => setSelectedWeaponForModal(w)}
+        onSelectBattle={(b) => setSelectedBattleForModal(b)}
+      />
+
       {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950/90 py-8 mt-16 text-xs text-slate-500 font-mono">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-amber-500" />
-            <span>WWII Military Historical Archive • 1939-1945 Chronology</span>
+            <span>WWII Military Historical Archive • 1939-1945 Interactive Chronology</span>
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">
@@ -145,6 +178,13 @@ export const App: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               Powered by Google Gemini GenAI & Historical Archives
             </span>
+            <span>•</span>
+            <button
+              onClick={() => setIsCommandPaletteOpen(true)}
+              className="text-amber-400/80 hover:text-amber-300 underline"
+            >
+              빠른 검색 (⌘K)
+            </button>
             <span>•</span>
             <span>GitHub Pages 정적 호스팅</span>
           </div>

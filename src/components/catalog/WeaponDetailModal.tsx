@@ -18,7 +18,10 @@ import {
   ChevronRight,
   Copy,
   Check,
+  Star,
 } from 'lucide-react';
+import { useFavorites } from '../../utils/favorites';
+import { soundEngine } from '../../utils/sound';
 
 interface WeaponDetailModalProps {
   weapon: Weapon | null;
@@ -34,6 +37,8 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
   onZoomImage,
 }) => {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const isFav = weapon ? isFavorite(weapon.id) : false;
 
   // ESC Key listener & Body scroll lock
   useEffect(() => {
@@ -88,13 +93,29 @@ export const WeaponDetailModal: React.FC<WeaponDetailModalProps> = ({
               <div className="text-xs text-slate-400 font-mono">{weapon.name}</div>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                toggleFavorite(weapon.id);
+                soundEngine.playTacticalBlip(isFav ? 600 : 1200, 0.05);
+              }}
+              className={`p-2 rounded-xl border transition-all ${
+                isFav
+                  ? 'bg-amber-500 text-slate-950 border-amber-400 font-bold shadow-md'
+                  : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-amber-300 hover:bg-slate-700'
+              }`}
+              title={isFav ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+            >
+              <Star className={`w-4 h-4 ${isFav ? 'fill-slate-950' : ''}`} />
+            </button>
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            <button
+              onClick={onClose}
+              className="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Content */}
