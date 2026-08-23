@@ -1,0 +1,83 @@
+import {
+  filterBattles,
+  filterWeapons,
+  getWeaponById,
+  getBattleById,
+  getWeaponsForBattle,
+  getBattlesForWeapon,
+  WEAPONS_DATA,
+  BATTLES_DATA,
+} from '../src/data';
+
+console.log('🧪 Starting Automated Functionality & Edge Case Unit Tests...\n');
+
+let passCount = 0;
+let failCount = 0;
+
+function assert(condition: boolean, testName: string) {
+  if (condition) {
+    console.log(`  ✅ PASS: ${testName}`);
+    passCount++;
+  } else {
+    console.error(`  ❌ FAIL: ${testName}`);
+    failCount++;
+  }
+}
+
+// Test 1: getWeaponById
+assert(getWeaponById('tiger-1')?.koreanName === '티거 1호 전차', 'getWeaponById returns correct Tiger I');
+assert(getWeaponById('non-existent-id') === undefined, 'getWeaponById returns undefined for non-existent ID');
+
+// Test 2: getBattleById
+assert(getBattleById('stalingrad')?.koreanName === '스탈린그라드 전투', 'getBattleById returns correct Stalingrad');
+assert(getBattleById('non-existent-id') === undefined, 'getBattleById returns undefined for non-existent ID');
+
+// Test 3: filterBattles by theater
+const euroBattles = filterBattles('european');
+assert(euroBattles.length > 0 && euroBattles.every((b) => b.theaterId === 'european'), 'filterBattles(european) filters correctly');
+const pacificBattles = filterBattles('pacific');
+assert(pacificBattles.length > 0 && pacificBattles.every((b) => b.theaterId === 'pacific'), 'filterBattles(pacific) filters correctly');
+const allBattles = filterBattles('all');
+assert(allBattles.length === BATTLES_DATA.length, 'filterBattles(all) returns all battles');
+
+// Test 4: filterBattles search query
+const midwayQuery = filterBattles('all', '미드웨이');
+assert(midwayQuery.length === 1 && midwayQuery[0].id === 'midway', 'filterBattles search query finds Midway');
+const englishQuery = filterBattles('all', 'Normandy');
+assert(englishQuery.length === 1 && englishQuery[0].id === 'normandy', 'filterBattles search query finds Normandy in English');
+const noResultBattle = filterBattles('all', 'xyz999nonsense');
+assert(noResultBattle.length === 0, 'filterBattles search query handles zero results gracefully');
+
+// Test 5: filterWeapons by domain
+const landWeapons = filterWeapons('land', 'all');
+assert(landWeapons.length === 6 && landWeapons.every((w) => w.domain === 'land'), 'filterWeapons(land) returns exactly 6 land weapons');
+const seaWeapons = filterWeapons('sea', 'all');
+assert(seaWeapons.length === 6 && seaWeapons.every((w) => w.domain === 'sea'), 'filterWeapons(sea) returns exactly 6 sea weapons');
+const airWeapons = filterWeapons('air', 'all');
+assert(airWeapons.length === 6 && airWeapons.every((w) => w.domain === 'air'), 'filterWeapons(air) returns exactly 6 air weapons');
+
+// Test 6: filterWeapons by country
+const gerWeapons = filterWeapons('all', 'GER');
+assert(gerWeapons.length > 0 && gerWeapons.every((w) => w.country === 'GER'), 'filterWeapons by country (GER) filters accurately');
+
+// Test 7: filterWeapons search query
+const zeroQuery = filterWeapons('all', 'all', '제로센');
+assert(zeroQuery.length === 1 && zeroQuery[0].id === 'mitsubishi-a6m-zero', 'filterWeapons finds Zero-sen by Korean name');
+const spitfireQuery = filterWeapons('all', 'all', 'Spitfire');
+assert(spitfireQuery.length === 1 && spitfireQuery[0].id === 'supermarine-spitfire', 'filterWeapons finds Spitfire by English name');
+
+// Test 8: getWeaponsForBattle
+const kursk = getBattleById('kursk')!;
+const kurskWeapons = getWeaponsForBattle(kursk);
+assert(kurskWeapons.length === kursk.keyWeaponIds.length, 'getWeaponsForBattle resolves all keyWeaponIds');
+
+// Test 9: getBattlesForWeapon
+const t34 = getWeaponById('t-34-85')!;
+const t34Battles = getBattlesForWeapon(t34);
+assert(t34Battles.length === t34.usedInBattleIds.length, 'getBattlesForWeapon resolves all usedInBattleIds');
+
+console.log(`\n📊 Unit Test Results: ${passCount} Passed, ${failCount} Failed.`);
+
+if (failCount > 0) {
+  process.exit(1);
+}

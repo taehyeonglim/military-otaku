@@ -385,7 +385,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '상부 갑판 통신/사통 배선이 장갑 외부에 노출되어 집중 포격 시 조기 무력화',
     ],
     historicalNote: '비스마르크는 단 한 번의 항해로 영국 해군 전체를 비상에 빠뜨렸으며, 거함의 단독 작전이 항공모함 함재기의 어뢰 공격에 얼마나 취약한지 증명한 상징적 전함입니다.',
-    usedInBattleIds: [],
+    usedInBattleIds: ['atlantic'],
     imagePrompt: 'Historical 1941 North Atlantic scene, German battleship Bismarck firing broadside from 38cm twin turrets, massive muzzle blast and smoke plumes on choppy stormy ocean, steel gray camouflaged hull.',
   },
   {
@@ -528,7 +528,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '전체 승조원의 약 75%(3만 명 이상)가 전사한 극도로 가혹한 근무 환경',
     ],
     historicalNote: '처칠은 전후 회고록에서 "전쟁 중 내가 진정으로 두려워했던 유일한 것은 유보트의 위협뿐이었다"고 고백했습니다.',
-    usedInBattleIds: [],
+    usedInBattleIds: ['atlantic'],
     imagePrompt: 'Historical black and white photograph, German Type VIIC U-boat submarine surfacing in rough Atlantic ocean swells, conning tower visible with lookouts scanning the horizon through binoculars, spray of seawater, authentic 1942 archive style.',
   },
   {
@@ -575,7 +575,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '16인치 전함들에 비해 개별 포탄 중량의 열세',
     ],
     historicalNote: '킹 조지 5세급은 런던 해군 군축조약을 준수하면서도 극대화된 장갑 방어력을 추구한 영국의 현실적 명작 전함입니다.',
-    usedInBattleIds: ['okinawa'],
+    usedInBattleIds: ['atlantic', 'okinawa'],
     imagePrompt: 'Historical 1941 naval archive photo, British battleship HMS King George V cutting through North Sea spray, quad 14-inch forward turret visible, battleship grey paint, White Ensign flying proudly.',
   },
 
@@ -720,7 +720,7 @@ export const WEAPONS_DATA: Weapon[] = [
       '저속 선회전에서는 스피트파이어나 제로센에 비해 회전반경 큼',
     ],
     historicalNote: '헤르만 괴링 제국원수는 "베를린 상공에 머스탱이 나타난 것을 본 순간, 나는 우리가 전쟁에서 졌음을 깨달았다"고 증언했습니다.',
-    usedInBattleIds: ['normandy', 'bulge', 'berlin', 'okinawa'],
+    usedInBattleIds: ['normandy', 'bulge', 'okinawa'],
     imagePrompt: 'Historical 1944 aerial photo, polished bare-aluminum P-51D Mustang with invasion stripes cruising above fluffy clouds over Europe, bubble canopy reflecting blue sky, iconic red tail markings.',
   },
   {
